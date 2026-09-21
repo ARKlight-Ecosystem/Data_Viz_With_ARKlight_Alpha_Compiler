@@ -17,12 +17,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      # There is no working `pip install arklight` -- no such package
-      # is published on PyPI (verified directly; see README.md). The
-      # only real install path is cloning ARKlight's own repo and
-      # `pip install -e .`. This site specifically needs the `alpha`
-      # branch (Site.style(), Page(...) head-metadata props) -- see
-      # README.md's compatibility table for exactly what `main` lacks.
+      # `pip install arklight` installs PyPI's main-line release
+      # (0.54.1 when checked), which lacks component(...)/Prop/
+      # ComponentState -- see README.md. This site's /playground needs
+      # them, so the install path is cloning ARKlight's `alpha` branch
+      # and `pip install -e .`.
       # ARKlight's alpha branch now gates both `pip install -e .` and
       # the `arklight` CLI itself on license acceptance (previously
       # only `main`'s build backend did this -- see README.md's
@@ -33,7 +32,7 @@ jobs:
         env:
           ARKLIGHT_ACCEPT_LICENSE: "1"
         run: |
-          git clone --branch alpha https://github.com/Rae-ARK/ARKlight.git /tmp/ARKlight
+          git clone --branch alpha https://github.com/ARKlight-Ecosystem/ARKlight.git /tmp/ARKlight
           pip install -e /tmp/ARKlight
           pip install matplotlib
           python -c "import arklight; print('ARKlight', arklight.__version__)"

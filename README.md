@@ -2,10 +2,11 @@
 
 A small comparison site -- **"ARKlight vs. Traditional Frontend
 Frameworks"** -- built *in* ARKlight, *about* ARKlight, shipped as a
-single sealed `.ark` bundle. Six static pages (bundle-size chart,
-adoption/sentiment chart, feature-by-feature table, methodology, and
-an honest verdict page) built entirely from Python, with no
-hand-written HTML/CSS/JS.
+single sealed `.ark` bundle. Eleven static pages (bundle-size and
+adoption charts, a feature table, a TypeScript-vs-ARKlight
+type-checking comparison, methodology, and an honest verdict page,
+among others) built entirely from Python, with no hand-written
+HTML/CSS/JS.
 
 It exists as a working example of what ARKlight can and can't do,
 not just a write-up describing it -- see [`PLAN.md`](./PLAN.md) for the
@@ -33,7 +34,7 @@ if one predates these features. If you're cloning ARKlight yourself to
 run this project, clone the `alpha` branch specifically:
 
 ```bash
-git clone --branch alpha https://github.com/Rae-ARK/ARKlight.git
+git clone --branch alpha https://github.com/ARKlight-Ecosystem/ARKlight.git
 cd ARKlight
 pip install -e .
 ```
@@ -100,6 +101,36 @@ reference kinds as supported), but easy to miss until it's tried.
 against page-level `State`/`Computed` instead, where it's fully
 supported.
 
+**Re-verified at alpha `0.066` (`08f30f6`), `main` `0.54.1` and PyPI
+`0.54.1`.** Every project module now opens with ARKlight's
+`# include <stdlib.ARKlight>` preamble (the documented authoring
+style; `from arklight import ...` is retired), which also retired the
+`from arklight.api import ...` workaround for `Predicate`/`Show`/
+`Computed`/`Derive`. Building before and after that change gives the
+same 16 files, byte-identical apart from `sbom.txt`'s build timestamp.
+Note that `alpha` has no `v0.067` release yet: it reports `0.066`, with
+the first piece of the `v0.067` slot (`Provider`, stage 3/6) already in.
+
+## The `/type-checking` page
+
+Compares what a failed authoring-time check does to the build in
+TypeScript and in ARKlight. TypeScript's side comes from
+`microsoft/TypeScript-website` (pinned in `content/type_checking.py`) and
+is re-run on a real `tsc` 6.0.2; ARKlight's side is measured on the
+alpha compiler. Every figure is frozen in `content/type_checking.py`,
+and `tools/check_type_checking_data.py` re-derives each one from its
+source and exits non-zero if any has drifted:
+
+```bash
+ARKLIGHT_ACCEPT_LICENSE=1 python tools/check_type_checking_data.py \
+    --typescript-website ../TypeScript-website --tsc path/to/tsc
+```
+
+`--tsc` is optional; without it the two `tsc` behavioral probes are
+reported as skipped, not passed. The strict-family chart
+(`assets/strict-family-growth.png`) is drawn by `generate_assets.py`
+like the others.
+
 ## What's in this repo
 
 ```
@@ -146,25 +177,29 @@ arklight pack ARK -o arklight-vs-frontend.ark     # optional, see below
 
 ### Compatibility guard (what happens if you `pip install arklight`)
 
-There is **no published `arklight` package on PyPI** as of this
-writing -- `pip install arklight` will either fail outright or, if
-some other project ever claims that name, install something entirely
-unrelated. The only real install path is cloning ARKlight's own repo
-(`alpha` or `main`) and running `pip install -e .` inside it.
+`arklight` **is** published on PyPI (0.54.1 when re-checked), but it is
+the `main`-line release, and this site can't build against it: the
+wheel's own `arklight/api.py` has no `component(...)`, `Prop` or
+`ComponentState`, which `/playground` needs. So `pip install arklight`
+installs something that runs but can't build this site. The install
+path is cloning the `alpha` branch and running `pip install -e .`
+inside it (the repo now lives at `ARKlight-Ecosystem/ARKlight`; the
+old `Rae-ARK/ARKlight` URL redirects).
 
-`site.py` opens with a small compatibility check (`_check_arklight_compatibility()`)
-that inspects whatever ARKlight *is* installed and fails fast with an
-explicit message if it's missing `Site.style(...)` or the `Page(...)`
-head-metadata props this site depends on -- both `alpha`-only, per the
-table above. Verified directly, in two clean virtualenvs:
+`site.py` opens with a small compatibility check
+(`services/compatibility.py`) that inspects whatever ARKlight *is*
+installed and fails fast with an explicit message if it's missing
+`component(...)`/`Prop`/`ComponentState`. (It originally checked
+`Site.style(...)` and the `Page(...)` head-metadata props, which were
+`alpha`-only at the time and have since reached `main`.) Verified
+directly, in clean environments:
 
 - **`alpha` branch installed** -- `site.py` imports cleanly, no output
   from the guard.
-- **`main` branch installed** (`v0.42.0`) -- `site.py` exits immediately
-  with: `"This site (site.py) requires ARKlight's 'alpha' branch..."`
-  and the exact `pip install -e .` fix, instead of the
-  `AttributeError: 'Site' object has no attribute 'style'` you'd
-  otherwise get from `site.style("hero", ...)` on line 6.
+- **`main` (or the PyPI wheel) installed** -- `site.py` exits
+  immediately with: `"This site (site.py) requires ARKlight's 'alpha'
+  branch..."` and the exact `pip install -e .` fix, instead of a raw
+  `AttributeError`/`ImportError`.
 
 One more thing found while testing this: **`main`'s own `pip install
 -e .` refuses to build at all** until you accept its license terms --
@@ -173,10 +208,11 @@ or `ARKLIGHT_ACCEPT_LICENSE=1 pip install -e .` (read `LICENSE` in the
 ARKlight repo first). This is a real, reproducible gate in `main`'s
 build backend, not something inferred -- confirmed by actually running
 the install and reading the message it prints. `data.py`'s
-`PYPI_FINDING` entry records a related, *unverified* claim (a
-license-acceptance gate specifically in a PyPI-distributed wheel) that
-this session could not confirm one way or the other, since no such
-wheel exists to test -- noted here so the two don't get conflated.
+`PYPI_FINDING` entry records a related claim (a license-acceptance
+gate in a PyPI-distributed wheel). That was unconfirmed when this was
+written; it is confirmed now -- the PyPI 0.54.1 wheel contains
+`arklight/cli/license_gate.py` and references
+`ARKLIGHT_ACCEPT_LICENSE` -- so the two are the same gate, not two.
 
 **Update, re-verified against a later ARKlight `alpha` checkout: this
 is no longer `main`-only.** `alpha`'s `pip install -e .` now gates on
@@ -253,7 +289,7 @@ push, with no Actions workflow or local `wrangler` install required.
    **Continue with GitHub** -> select this repo.
 2. **Build command**:
    ```
-   git clone --branch alpha https://github.com/Rae-ARK/ARKlight.git /tmp/ARKlight && pip install -e /tmp/ARKlight && pip install matplotlib && bash build.sh
+   git clone --branch alpha https://github.com/ARKlight-Ecosystem/ARKlight.git /tmp/ARKlight && pip install -e /tmp/ARKlight && pip install matplotlib && bash build.sh
    ```
    (Cloudflare's Workers Builds image preinstalls Python/pip, so this
    runs with no extra setup -- verified directly, see the build log
@@ -294,9 +330,10 @@ repo secrets are required (GitHub -> Settings -> Secrets and variables
   Pages overview.
 
 The workflow deliberately does **not** try `pip install arklight` --
-there's no such package on PyPI (verified directly), so that command
-can only ever fail. It clones `alpha` and `pip install -e`'s it
-instead, the same as the manual instructions above. Tested end-to-end
+PyPI's release is the `main` line, which lacks the `component(...)`
+API this site uses, so that command would install something that can't
+build it. It clones `alpha` and `pip install -e`'s it instead, the same
+as the manual instructions above. Tested end-to-end
 in a clean, disposable venv + fresh clone before being committed here
 (clone alpha -> install -> install matplotlib -> `bash build.sh`),
 not just written and assumed to work.

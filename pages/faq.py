@@ -21,6 +21,6 @@ def faq(theme: dict[str, str]):
         ),
         Container(*entries, class_name="stack"),
         title="FAQ",
-        description="Answers to the honest edge cases found while building this site -- no live charts, @media gated as experimental, no PyPI package.",
+        description="Answers to the honest edge cases found while building this site -- no live charts, @media gated as experimental, and why PyPI's release isn't enough.",
         theme=theme,
     )

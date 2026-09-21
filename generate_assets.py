@@ -1,8 +1,8 @@
 """
-Generates the chart assets referenced by pages/bundle_size.py and
-pages/adoption.py. Run once, before `arklight build`. Not an ARKlight
-module -- ARKlight itself never touches matplotlib; it only ever sees
-the finished PNGs under assets/.
+Generates the chart assets referenced by pages/bundle_size.py,
+pages/adoption.py and pages/type_checking.py. Run once, before
+`arklight build`. Not an ARKlight module -- ARKlight itself never
+touches matplotlib; it only ever sees the finished PNGs under assets/.
 
 Ported from main's generate_assets.py for the SoA (Separation of
 Areas) branch: the only change is where the two datasets come from --
@@ -17,6 +17,11 @@ import matplotlib.pyplot as plt
 
 from content.adoption import SO2025
 from content.bundle_size import BUNDLE_SIZE
+from content.type_checking import (
+    STRICT_DEFAULT_IN_6_0,
+    STRICT_FAMILY,
+    STRICT_UMBRELLA_RELEASE,
+)
 
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -96,4 +101,61 @@ fig.tight_layout()
 fig.savefig("assets/pipeline-diagram.png")
 plt.close(fig)
 
-print("Wrote assets/bundle-size-bar.png, assets/adoption-pie.png, assets/pipeline-diagram.png")
+# ------------------------------------- TypeScript strict family, by release
+
+COLOR_TS = "#3178c6"
+
+
+def _release_key(release):
+    return tuple(int(part) for part in release.split("."))
+
+
+# Every release worth a tick: each one that added a strict-family flag,
+# the one that added `strict` itself, and 6.0 (where strict became the default).
+ticks = sorted(
+    {r for _flag, r in STRICT_FAMILY} | {STRICT_UMBRELLA_RELEASE, "6.0"},
+    key=_release_key,
+)
+totals = [sum(1 for _f, r in STRICT_FAMILY if _release_key(r) <= _release_key(t)) for t in ticks]
+xs = list(range(len(ticks)))
+
+fig, ax = plt.subplots(figsize=(8, 4.5), dpi=160)
+ax.step(xs, totals, where="post", color=COLOR_TS, linewidth=2)
+ax.plot(xs, totals, "o", color=COLOR_TS)
+for x, total in zip(xs, totals):
+    ax.text(x, total + 0.35, str(total), ha="center", fontsize=9,
+            bbox=dict(facecolor="white", edgecolor="none", pad=1.0))
+
+umbrella_x = ticks.index(STRICT_UMBRELLA_RELEASE)
+ax.axvline(umbrella_x, color=COLOR_OTHER, linestyle="--", linewidth=1)
+ax.text(umbrella_x + 0.1, 0.4, f"strict added ({STRICT_UMBRELLA_RELEASE})", fontsize=8.5, color="#444")
+if STRICT_DEFAULT_IN_6_0:
+    default_x = ticks.index("6.0")
+    ax.axvline(default_x, color=COLOR_ARK, linestyle="--", linewidth=1)
+    ax.text(default_x - 0.1, 0.4, "strict on by default (6.0)", fontsize=8.5,
+            color=COLOR_ARK, ha="right")
+
+ax.set_xticks(xs)
+ax.set_xticklabels(ticks)
+ax.set_ylim(0, len(STRICT_FAMILY) + 1.5)
+ax.set_xlabel("TypeScript release (evenly spaced, not to a time scale)")
+ax.set_ylabel("Flags in the strict family")
+ax.set_title("TypeScript's strict family keeps growing, then becomes the default")
+ax.spines[["top", "right"]].set_visible(False)
+fig.tight_layout()
+fig.savefig("assets/strict-family-growth.png")
+plt.close(fig)
+
+# --------------------------------------------------------- Favicon
+
+# components/layout.py's page_shell() links assets/favicon.png on every
+# page; without this the link 404s. A plain 64x64 mark in the site's
+# violet -- deliberately not a logo, just enough that the tab isn't blank.
+fig = plt.figure(figsize=(0.64, 0.64), dpi=100)
+fig.patch.set_facecolor(COLOR_ARK)
+fig.text(0.5, 0.47, "A", color="white", ha="center", va="center",
+         fontsize=30, fontweight="bold")
+fig.savefig("assets/favicon.png", facecolor=fig.get_facecolor())
+plt.close(fig)
+
+print("Wrote assets/bundle-size-bar.png, assets/adoption-pie.png, assets/pipeline-diagram.png, assets/strict-family-growth.png, assets/favicon.png")

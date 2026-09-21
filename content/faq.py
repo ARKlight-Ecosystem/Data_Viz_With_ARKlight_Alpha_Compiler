@@ -89,13 +89,25 @@ FAQ = [
     ),
     (
         "Is there a pip install arklight package?",
-        "No -- there is no published arklight package on PyPI as of "
-        "this writing. The only real install path is cloning "
-        "ARKlight's own repository (alpha or main) and running "
-        "pip install -e . inside it. See the Methodology page for what "
-        "installing the alpha branch vs. the (nonexistent) PyPI "
-        "release actually looks like, including a license-acceptance "
-        "gate found in main that alpha doesn't have.",
+        "Yes, but not the one this site needs. PyPI publishes arklight "
+        "(0.54.1 when this was checked), built from main. This site uses "
+        "component(state={...}) -- the v0.060 user-defined-components "
+        "milestone -- which that release does not contain (checked in "
+        "the wheel's own arklight/api.py), so it has to be built from an "
+        "alpha checkout: clone the alpha branch and run "
+        "ARKLIGHT_ACCEPT_LICENSE=1 pip install -e . inside it. Both "
+        "routes gate on license acceptance; the Methodology page covers "
+        "what that gate is.",
+    ),
+    (
+        "Doesn't TypeScript already catch these mistakes?",
+        "It catches a different class of mistake, in a different place. "
+        "TypeScript type-checks program logic and, by default, still emits "
+        "JavaScript when it finds errors (noEmitOnError is false -- "
+        "confirmed against tsc 6.0.2). ARKlight validates page structure "
+        "and, in the alpha build this site uses, a failed check exits 1 "
+        "with nothing written. The Type Checking page has the "
+        "measurements and the sources.",
     ),
     (
         "What broke while building this site?",

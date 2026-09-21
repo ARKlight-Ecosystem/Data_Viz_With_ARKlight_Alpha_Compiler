@@ -25,11 +25,11 @@ def methodology(theme: dict[str, str]):
             f"This site itself was built with the GitHub alpha branch "
             f"(v{PYPI_FINDING['version_alpha_branch']}), not the "
             f"released PyPI package (v{PYPI_FINDING['version_pypi']}) "
-            f"-- the alpha branch has the head-metadata props "
-            f"({'`Site.style()`, `og_image`, etc.'}) this page uses. "
-            f"While cross-checking version compatibility, installing "
-            f"the PyPI release into a clean venv surfaced something "
-            f"worth recording here rather than leaving unmentioned:",
+            f"-- alpha has component(state=...), the v0.060 user-defined "
+            f"components milestone, which the PyPI release's own "
+            f"arklight/api.py does not contain. Inspecting that release "
+            f"also surfaced something worth recording here rather than "
+            f"leaving unmentioned:",
         ),
         Container(
             Text(PYPI_FINDING["terms_summary"]),

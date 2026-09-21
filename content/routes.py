@@ -19,6 +19,7 @@ ROUTES = [
     ("/bundle-size", "Bundle Size"),
     ("/adoption", "Adoption"),
     ("/architecture", "Architecture"),
+    ("/type-checking", "Type Checking"),
     ("/methodology", "Methodology"),
     ("/verdict", "Verdict"),
     ("/getting-started", "Getting Started"),

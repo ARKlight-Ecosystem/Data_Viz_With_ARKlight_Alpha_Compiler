@@ -6,6 +6,8 @@ SOURCES = [
     "js-framework-benchmark (Stefan Krause) and multiple independent 2026 bundle-size roundups -- React/Vue/Svelte/Angular gzip figures, given as ranges since sources vary.",
     "ARKlight's own repository (README.md, CHANGELOG.md, PROGRESS.md, docs/DESIGN-NOTES.md, docs/ARCHITECTURE.md) -- all architecture/feature claims.",
     "ARKlight bundle-size figures -- measured directly by building real pages with the alpha-branch compiler and running gzip -c arklight.js | wc -c.",
+    "TypeScript's own docs -- microsoft/TypeScript-website at 042c248f (docs for TypeScript 6.0.2): tsconfig-reference/scripts/tsconfigRules.ts, options/noEmitOnError.md, and the TypeScript 6.0 release notes -- strict-family membership, release history and defaults on the Type Checking page.",
+    "The Type Checking page's failure-behavior tables -- tsc 6.0.2 and the alpha compiler (arklight 0.66) run directly on deliberately broken inputs. content/type_checking.py's figures are re-derived from those sources by tools/check_type_checking_data.py.",
 ]
 
 # Discovered while cross-checking the published package against the
@@ -13,13 +15,13 @@ SOURCES = [
 # installing `arklight` from PyPI into a clean venv and reading the
 # shipped source, not inferred or assumed.
 PYPI_FINDING = {
-    "version_pypi": "0.42.0",
-    "version_alpha_branch": "0.043",
+    "version_pypi": "0.54.1",
+    "version_alpha_branch": "0.066",
     "gate_module": "arklight/cli/license_gate.py",
     "env_var": "ARKLIGHT_ACCEPT_LICENSE",
     "marker_path": "~/.arklight/license-accepted",
     "terms_summary": (
-        "The PyPI package (0.42.0) enforces a one-time interactive "
+        "The PyPI package (0.54.1) enforces a one-time interactive "
         "license-acceptance gate on first CLI use, tied to GPLv3 "
         "Section 7 additional terms bundled in its LICENSE file. Those "
         "terms require conveyed copies of ARKlight's own source (or a "
@@ -32,11 +34,11 @@ PYPI_FINDING = {
         "and runtime files."
     ),
     "discrepancy": (
-        "This gate, and the additional-terms LICENSE text it enforces, "
-        "is not mentioned anywhere in the alpha branch's README.md, "
-        "CHANGELOG.md, PROGRESS.md, or docs/DESIGN-NOTES.md as of this "
-        "build. It may be release-packaging-only, added after those "
-        "docs were last written, or simply undocumented -- this site "
-        "states what was directly observed, not which of those it is."
+        "Update: this gate was originally recorded here as undocumented "
+        "on alpha. It is documented now -- docs/Foundational/"
+        "CLI-REFERENCE.md, \"One-time license gate\" -- and the same "
+        "arklight/cli/license_gate.py module is in both the alpha source "
+        "this site builds with (0.066) and the PyPI 0.54.1 wheel "
+        "(checked directly in both)."
     ),
 }

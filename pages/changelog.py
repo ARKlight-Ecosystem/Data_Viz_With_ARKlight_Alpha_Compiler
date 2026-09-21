@@ -30,15 +30,16 @@ def changelog(theme: dict[str, str]):
         Heading("Changelog"),
         Text(
             f"ARKlight's own milestone roadmap ({done_count} of "
-            f"{len(CHANGELOG_MILESTONES)} shipped as of this build), "
+            f"{len(CHANGELOG_MILESTONES)} shipped as of when this table was last verified), "
             "surfaced here as a real Table instead of linking off to "
             "GitHub. Source: ARKlight's docs/ARCHITECTURE.md.",
         ),
         data_table(["Version", "What", "Status"], rows),
         Text(
-            "This site itself targets v0.043 on the alpha branch -- see "
-            "the \"Built against ARKlight's alpha branch\" note on this "
-            "project's own README for what that gets you over main.",
+            "This site itself is built with alpha v0.066. The table above "
+            "was last verified against source at v0.043 and has not been "
+            "re-derived since -- ARKlight's docs/Foundational/"
+            "ARCHITECTURE.md has the current one.",
             class_name="muted",
         ),
         title="Changelog",

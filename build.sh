@@ -23,7 +23,7 @@ echo "==> Checking ARKlight installation"
 if ! python3 -c "import arklight" 2>/dev/null; then
     echo "ERROR: arklight is not importable in this Python environment."
     echo "This project requires ARKlight's 'alpha' branch:"
-    echo "    git clone --branch alpha https://github.com/Rae-ARK/ARKlight.git"
+    echo "    git clone --branch alpha https://github.com/ARKlight-Ecosystem/ARKlight.git"
     echo "    cd ARKlight && pip install -e ."
     exit 1
 fi

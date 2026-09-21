@@ -30,6 +30,7 @@ import pages.getting_started
 import pages.home
 import pages.methodology
 import pages.playground
+import pages.type_checking
 import pages.verdict
 from content.routes import ROUTES
 from content.theme import THEME
@@ -60,6 +61,11 @@ def adoption():
 @site.page("/architecture")
 def architecture():
     return pages.architecture.architecture(THEME)
+
+
+@site.page("/type-checking")
+def type_checking():
+    return pages.type_checking.type_checking(THEME)
 
 
 @site.page("/methodology")
