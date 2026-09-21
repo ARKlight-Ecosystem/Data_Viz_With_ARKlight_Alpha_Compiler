@@ -1,16 +1,6 @@
+# include <stdlib.ARKlight>
 from __future__ import annotations
 
-from arklight import (
-    Code,
-    Container,
-    DescriptionDetails,
-    DescriptionList,
-    DescriptionTerm,
-    Heading,
-    Item,
-    OrderedList,
-    Text,
-)
 
 from components.layout import page_shell
 from content.sources import PYPI_FINDING, SOURCES

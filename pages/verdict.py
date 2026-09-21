@@ -1,6 +1,6 @@
+# include <stdlib.ARKlight>
 from __future__ import annotations
 
-from arklight import Details, Heading, Summary, Text
 
 from components.layout import page_shell
 

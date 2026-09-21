@@ -1,3 +1,4 @@
+# include <stdlib.ARKlight>
 """
 Composition root.
 
@@ -19,7 +20,6 @@ nothing in ARKlight itself keeps the two in sync automatically (see
 content/routes.py's own docstring).
 """
 
-from arklight import Site
 
 import pages.adoption
 import pages.architecture

@@ -1,6 +1,6 @@
+# include <stdlib.ARKlight>
 from __future__ import annotations
 
-from arklight import Heading, Image, TableCell, TableRow, Text
 
 from components.layout import page_shell
 from components.tables import data_table

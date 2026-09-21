@@ -1,6 +1,5 @@
+# include <stdlib.ARKlight>
 from __future__ import annotations
-
-from arklight import Table, TableBody, TableHead, TableHeaderCell, TableRow
 
 
 def data_table(headers: list[str], rows: list[TableRow]):

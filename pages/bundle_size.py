@@ -1,28 +1,16 @@
+# include <stdlib.ARKlight>
 from __future__ import annotations
 
-from arklight import (
-    Action,
-    Bind,
-    Button,
-    Container,
-    Heading,
-    Image,
-    Prop,
-    State,
-    TableCell,
-    TableRow,
-    Text,
-    component,
-)
-
-# `Predicate`/`Show`/`Computed`/`Derive` are implemented in
-# arklight/api.py (alpha v0.062) but, confirmed directly, not
-# re-exported from arklight/__init__.py -- see pages/playground.py's
-# note on the same gap. Page-level State(...)/Computed(...) is fully
+# `Predicate`/`Show`/`Computed`/`Derive` come from the `# include
+# <stdlib.ARKlight>` preamble above, like every other name on this
+# page. They used to need `from arklight.api import ...` because
+# arklight/__init__.py doesn't re-export them, but the preamble binds
+# everything arklight.api defines (AUTHORING-GUIDE.md, "Preamble
+# directives"), so that workaround is gone -- verified by building
+# against alpha 0.066. Page-level State(...)/Computed(...) is fully
 # supported for these (unlike component-owned state, see
 # pages/playground.py's Counter() docstring), so this page is the
 # right place to actually exercise them.
-from arklight.api import Computed, Derive, Predicate, Show
 
 from components.layout import page_shell
 from components.meters import labeled_meter

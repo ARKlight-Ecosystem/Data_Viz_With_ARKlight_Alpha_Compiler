@@ -3,27 +3,26 @@ Compatibility guard: this site uses alpha-branch-only ARKlight
 features. See README.md ("Built against ARKlight's alpha branch") for
 the full explanation and the correct install command.
 
-Re-checked directly against a fresh clone of both branches at the
-same point in time this project was last touched: alpha was at
-v0.062, main at v0.54.0. Both now have `Site.style(...)` -- main
-caught up on that one, so it's no longer what distinguishes them. The
-feature that still doesn't exist on main at all (not even in
-`arklight/api.py`, confirmed by grepping main's own source directly
-rather than assumed from a stale table) is `component(...)`/`Prop`/
+Re-checked directly against both branches' current heads: alpha at
+v0.066 (08f30f6), main at v0.54.1 (731f05e). Both have
+`Site.style(...)` -- main caught up on that one, so it's no longer what
+distinguishes them. The feature that still doesn't exist on main at
+all (not even in `arklight/api.py`, confirmed by grepping main's own
+source directly rather than assumed from a stale table) is
+`component(...)`/`Prop`/
 `ComponentState` -- the v0.060 "user-defined, reusable components"
 milestone this project's /playground page now depends on
 (component(state={...}), see pages/playground.py's FrameworkCard/
 Counter). That's the guard's actual check now.
 
 `Predicate`/`Show`/`Computed`/`Derive` (used on /bundle-size's budget
-checker) exist in `arklight/api.py` on BOTH branches today, but,
-confirmed directly, neither branch's `arklight/__init__.py`
-re-exports them -- a real gap in ARKlight itself, not something this
-guard can detect via `hasattr(Site(), ...)` or `import arklight`
-alone, since `arklight.api.Predicate` etc. import fine either way.
-Not guarded against here for that reason; pages/bundle_size.py and
-pages/playground.py import them straight from `arklight.api` and
-note the gap inline instead.
+checker) aren't re-exported from `arklight/__init__.py` on either
+branch, but that no longer matters here: every module in this project
+opens with `# include <stdlib.ARKlight>`, which binds everything
+`arklight.api` defines (AUTHORING-GUIDE.md, "Preamble directives"), so
+nothing imports from `arklight.api` directly any more. Not guarded
+against here for that reason -- `hasattr(arklight, ...)` couldn't tell
+"not implemented" from "implemented but not exported" anyway.
 
 Kept as its own service module (not inline in site.py) because it's
 infrastructure -- "can this even run" -- not site content or routing,

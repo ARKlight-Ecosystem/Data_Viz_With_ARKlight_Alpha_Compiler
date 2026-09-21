@@ -1,6 +1,6 @@
+# include <stdlib.ARKlight>
 from __future__ import annotations
 
-from arklight import Code, Container, Heading, Pre, Text
 
 from components.layout import page_shell
 from content.getting_started import CLI_REFERENCE, GETTING_STARTED_STEPS
