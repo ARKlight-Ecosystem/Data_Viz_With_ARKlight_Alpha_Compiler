@@ -1,10 +1,16 @@
 """
 Generates the chart images used by pages/bundle_size.py, pages/adoption.py,
-pages/architecture.py and pages/type_checking.py.
+pages/architecture.py and pages/type_checking.py, plus the real favicon
+and the resized header logo.
 
     python generate_assets.py
 
-Run it before `arklight build` whenever the data in content/ changes.
+Run it before `arklight build` whenever the data in content/ changes, or
+whenever content/theme.py's palette changes (every color below is a
+literal copy of a content/theme.py value, not re-derived from it --
+this script has no import path back to Site(...)/ARKlight, see the
+module docstring below, so re-pasting is the honest tradeoff, not
+drift by accident).
 Not an ARKlight module: ARKlight has no charting library (and will not
 get one), so charts are drawn here with matplotlib and the compiler only
 ever sees the finished PNGs under assets/.
@@ -12,6 +18,7 @@ ever sees the finished PNGs under assets/.
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from PIL import Image
 
 from content.adoption import SO2025
 from content.bundle_size import BUNDLE_SIZE
@@ -21,19 +28,27 @@ from content.type_checking import (
     STRICT_UMBRELLA_RELEASE,
 )
 
+# Dark figure/axes to match content/theme.py's rebrand (near-black panels,
+# off-white ink, silver/slate muted tone) -- the old light-chart-on-dark-page
+# look was a mismatched crop once the rest of the site went dark.
+COLOR_BG = "#121214"     # content/theme.py's "glass_bg" panel tone, opaque
+COLOR_INK = "#f3f1ee"    # content/theme.py["ink"]
+COLOR_MUTED = "#9d9ca3"  # content/theme.py["muted"]
+
 plt.rcParams.update({
     "font.family": "sans-serif",
-    "axes.edgecolor": "#6a5d50",
-    "axes.labelcolor": "#1c1611",
-    "text.color": "#1c1611",
-    "xtick.color": "#6a5d50",
-    "ytick.color": "#6a5d50",
-    "figure.facecolor": "#ffffff",
-    "axes.facecolor": "#ffffff",
+    "axes.edgecolor": COLOR_MUTED,
+    "axes.labelcolor": COLOR_INK,
+    "text.color": COLOR_INK,
+    "xtick.color": COLOR_MUTED,
+    "ytick.color": COLOR_MUTED,
+    "figure.facecolor": COLOR_BG,
+    "axes.facecolor": COLOR_BG,
+    "savefig.facecolor": COLOR_BG,
 })
 
-COLOR_ARK = "#b8480f"  # the site accent (content/theme.py)
-COLOR_OTHER = "#b9aea1"
+COLOR_ARK = "#e21f2b"    # content/theme.py["accent"] -- the badge's own red
+COLOR_OTHER = "#5a5a62"  # a muted slate, readable against the dark panel
 
 # ---------------------------------------------------------- Bar chart
 
@@ -69,8 +84,12 @@ pie_colors = ["#61dafb", "#dd0031", "#42b883", "#ff3e00"]  # React/Angular/Vue/S
 fig, ax = plt.subplots(figsize=(6, 6), dpi=160)
 wedges, texts, autotexts = ax.pie(
     pie_pct, labels=pie_names, colors=pie_colors, autopct="%1.0f%%",
-    startangle=90, wedgeprops={"edgecolor": "white", "linewidth": 1.5},
+    startangle=90, wedgeprops={"edgecolor": COLOR_BG, "linewidth": 2.5},
+    textprops={"color": COLOR_INK},
 )
+for autotext in autotexts:
+    autotext.set_color("#0c0c0e")
+    autotext.set_fontweight("bold")
 ax.set_title("Relative Share of Current Use\n(React/Vue/Svelte/Angular only, normalized)")
 fig.tight_layout()
 fig.savefig("assets/adoption-pie.png")
@@ -86,10 +105,10 @@ fig, ax = plt.subplots(figsize=(11, 2.2), dpi=160)
 x = list(range(len(stages)))
 for i, label in enumerate(stages):
     ax.add_patch(plt.Rectangle((i - 0.42, 0), 0.84, 1, fill=True,
-                                facecolor="#fbe8dc" if i < len(stages) - 1 else COLOR_ARK,
+                                facecolor="#1f1f24" if i < len(stages) - 1 else COLOR_ARK,
                                 edgecolor=COLOR_ARK))
     ax.text(i, 0.5, label, ha="center", va="center", fontsize=8.5,
-             color="#222" if i < len(stages) - 1 else "white")
+             color=COLOR_INK if i < len(stages) - 1 else "white")
     if i < len(stages) - 1:
         ax.annotate("", xy=(i + 0.58, 0.5), xytext=(i + 0.42, 0.5),
                      arrowprops=dict(arrowstyle="->", color=COLOR_ARK))
@@ -124,11 +143,12 @@ ax.step(xs, totals, where="post", color=COLOR_TS, linewidth=2)
 ax.plot(xs, totals, "o", color=COLOR_TS)
 for x, total in zip(xs, totals):
     ax.text(x, total + 0.35, str(total), ha="center", fontsize=9,
-            bbox=dict(facecolor="white", edgecolor="none", pad=1.0))
+            color=COLOR_INK,
+            bbox=dict(facecolor=COLOR_BG, edgecolor="none", pad=1.0))
 
 umbrella_x = ticks.index(STRICT_UMBRELLA_RELEASE)
 ax.axvline(umbrella_x, color=COLOR_OTHER, linestyle="--", linewidth=1)
-ax.text(umbrella_x + 0.1, 0.4, f"strict added ({STRICT_UMBRELLA_RELEASE})", fontsize=8.5, color="#444")
+ax.text(umbrella_x + 0.1, 0.4, f"strict added ({STRICT_UMBRELLA_RELEASE})", fontsize=8.5, color=COLOR_MUTED)
 if STRICT_DEFAULT_IN_6_0:
     default_x = ticks.index("6.0")
     ax.axvline(default_x, color=COLOR_ARK, linestyle="--", linewidth=1)
@@ -146,16 +166,33 @@ fig.tight_layout()
 fig.savefig("assets/strict-family-growth.png")
 plt.close(fig)
 
-# --------------------------------------------------------- Favicon
+# ----------------------------------------- Favicon + header logo mark
 
 # components/layout.py's page_shell() links assets/favicon.png on every
-# page. A plain 64x64 mark in the site accent -- deliberately not a logo,
-# just enough that the tab isn't blank.
-fig = plt.figure(figsize=(0.64, 0.64), dpi=100)
-fig.patch.set_facecolor(COLOR_ARK)
-fig.text(0.5, 0.47, "A", color="white", ha="center", va="center",
-         fontsize=30, fontweight="bold")
-fig.savefig("assets/favicon.png", facecolor=fig.get_facecolor())
-plt.close(fig)
+# page, and components/layout.py's brand() puts assets/arklight-logo.png
+# next to the "ARKlight" wordmark in the header. Both are resized from
+# assets/arklight-logo-source.png -- a vendored, unmodified copy of the
+# real ARKlight-logo.png (same vendoring precedent as
+# assets/arklight-badge.svg) -- rather than a placeholder mark, now that
+# there's a real mascot/logo to use. The source PNG has a genuinely
+# transparent background (confirmed: corner alpha == 0), so no
+# background fill or masking is needed -- it already reads correctly
+# over this site's dark theme as-is.
+_logo_source = Image.open("assets/arklight-logo-source.png").convert("RGBA")
 
-print("Wrote assets/bundle-size-bar.png, assets/adoption-pie.png, assets/pipeline-diagram.png, assets/strict-family-growth.png, assets/favicon.png")
+_header_logo = _logo_source.resize((256, 256), Image.LANCZOS)
+_header_logo.save("assets/arklight-logo.png")
+
+# Browsers render favicons small (16-48px in most tab bars); the
+# mascot's fine linework (hair strands, thin red accents) turns to mush
+# at that size straight off a 256px resize, so favicon.png gets its own
+# smaller, slightly sharpened-by-resampling target size instead of
+# reusing the header logo file.
+_favicon = _logo_source.resize((128, 128), Image.LANCZOS)
+_favicon.save("assets/favicon.png")
+
+print(
+    "Wrote assets/bundle-size-bar.png, assets/adoption-pie.png, "
+    "assets/pipeline-diagram.png, assets/strict-family-growth.png, "
+    "assets/arklight-logo.png, assets/favicon.png"
+)
