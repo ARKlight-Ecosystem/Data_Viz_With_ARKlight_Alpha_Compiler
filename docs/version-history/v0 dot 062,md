@@ -1,0 +1,31 @@
+# v0.062 -- Initial build
+
+**Targeted `ARKlight` alpha v0.062.** The site's first shippable state:
+twelve pages' worth of content modules (`content/sources.py` and
+friends), a working `arklight build`, and a Cloudflare Workers deploy
+pipeline (`wrangler`, CI-triggered).
+
+## What shipped
+
+- The initial dataset and page set ("Initial SoA version" /
+  "SoA done." in the commit log -- a state-of-the-art snapshot of the
+  comparison this site exists to make).
+- Cloudflare Workers deployment, wired into CI.
+
+## The first real ARKlight bug this project documented
+
+A wide desktop viewport rendered every page as a narrow, centered
+column with large permanent empty margins -- `body` capped at `720px`
+by ARKlight's own base stylesheet (`--ark-max-width`, a literal
+constant in `arklight/backend/css/render.py`), with no public API to
+override it at the time. Investigated and documented in full
+(`docs/CONTAINER-WIDTH-BUG.md`, committed deliberately *before* the fix,
+so the root cause was on record independent of whatever patch followed)
+before being fixed by setting `max_width: "none"` and introducing a
+separate `.container` class for the "full-bleed band, constrained
+content" layout pattern. The fix itself landed later, folded into the
+`v0.70` rebuild; the investigation doc was retired once the fix shipped
+and its substance was folded into
+[`docs/foundational/ARCHITECTURE.md`](../foundational/ARCHITECTURE.md)'s
+"Theming" section, per `docs/build-log/README.md`'s retirement
+convention.
