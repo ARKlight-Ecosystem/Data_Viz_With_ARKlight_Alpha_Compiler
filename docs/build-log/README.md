@@ -45,6 +45,13 @@ current state.
   commit, breaking the build outright. Root cause, fix, and what was
   re-verified after.
 
+- [`2026-12-REVERIFICATION-PASS.md`](./2026-12-REVERIFICATION-PASS.md)
+  -- a scheduled re-check of every externally-sourced claim still live
+  at the time: ARKlight `main`/`alpha` version numbers (unchanged),
+  the org `.github` repo's own index (unchanged), and the Type
+  Checking page's TypeScript pin (found stale, fixed, and
+  independently re-verified against the real `tsc` 7.0 native port).
+
 Nothing in this directory is required reading to build or deploy the
 site -- it's background for anyone curious how a specific decision was
 reached.

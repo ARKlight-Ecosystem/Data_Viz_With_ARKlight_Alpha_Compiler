@@ -1,0 +1,9 @@
+# Test-only dependencies -- NOT needed to build or deploy the site
+# (see requirements.txt for that). Installed by
+# .github/workflows/tests.yml and by anyone running `pytest` locally.
+#
+# ARKlight itself is deliberately not listed here either, same reason
+# as requirements.txt: this project needs the `alpha` channel, which
+# isn't on PyPI in the version this site needs -- see README.md,
+# "Which ARKlight this needs".
+pytest>=8.0

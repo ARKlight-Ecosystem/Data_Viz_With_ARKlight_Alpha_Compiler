@@ -159,7 +159,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--typescript-website", required=True, type=Path,
                     help="path to a microsoft/TypeScript-website checkout")
-    ap.add_argument("--tsc", help="path to a tsc binary (TypeScript 6.0.2) for the behavioral probes")
+    ap.add_argument("--tsc", help="path to a tsc binary for the behavioral probes -- any version; "
+                                   "last re-run against the docs-pinned 6.0.3 and a live 7.0.2, see "
+                                   "content/type_checking.py's TS_DOCS_PIN/TSC_LIVE_PIN")
     args = ap.parse_args()
 
     check_typescript_docs(args.typescript_website)

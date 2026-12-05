@@ -5,11 +5,17 @@ version so the page can say exactly what it was measured against.
 
 TypeScript side
 ---------------
-Read from a checkout of microsoft/TypeScript-website (commit 042c248f,
-2026-09-18). That repo's docs are built against TypeScript 6.0.2
-(packages/tsconfig-reference/package.json, `typescript-for-docs`), and
-the two behaviors below were also re-run against a real `tsc` 6.0.2
-(see TSC_TESTS).
+Read from a checkout of microsoft/TypeScript-website (commit 4d5141c3,
+2026-12-04). That repo's own docs build still pins `typescript-for-docs`
+to 6.0.3 (packages/tsconfig-reference/package.json) -- one patch ahead
+of this page's previous 6.0.2 pin, otherwise unchanged -- even though
+real-world `tsc` has since moved to a from-scratch native port: 7.0
+shipped 2026-07-08 and 7.1 is in RC as of this check. The two behaviors
+below were re-run against both the docs-pinned line *and* a real `tsc`
+7.0.2 (current npm `typescript` latest) to see whether the native
+rewrite changed anything observable here; it didn't (see TSC_TESTS) --
+re-verified via tools/check_type_checking_data.py --tsc <path>,
+2026-12-05.
 
   STRICT_FAMILY, STRICT_UMBRELLA_RELEASE
       packages/tsconfig-reference/scripts/tsconfigRules.ts --
@@ -42,9 +48,20 @@ the two source trees and fails if any of them has drifted.
 
 TS_DOCS_PIN = {
     "repo": "microsoft/TypeScript-website",
-    "commit": "042c248f",
-    "date": "2026-09-18",
-    "typescript_version": "6.0.2",
+    "commit": "4d5141c3",
+    "date": "2026-12-04",
+    "typescript_version": "6.0.3",
+}
+
+# Independent behavioral re-check, same two probes, against the real
+# compiler a developer gets from `npm install typescript` today -- a
+# full native (Go) port, not the docs-pinned 6.0.3 line above. No
+# drift found: TSC_TESTS and TSC_STRICT_DEFAULT_TESTS below passed
+# unchanged against this binary too.
+TSC_LIVE_PIN = {
+    "typescript_version": "7.0.2",
+    "note": "npm `typescript@latest` as of this check; native port, "
+            "first shipped as 7.0 on 2026-07-08 (7.1 in RC).",
 }
 
 # (flag, TypeScript release that added it), oldest first.

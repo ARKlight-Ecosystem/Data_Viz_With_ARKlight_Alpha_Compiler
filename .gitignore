@@ -7,3 +7,6 @@ ARK/
 node_modules/
 .wrangler/
 *.txt
+# ...except real, committed dependency manifests -- the blanket *.txt
+# rule above exists for generated/scratch text output, not these.
+!requirements*.txt

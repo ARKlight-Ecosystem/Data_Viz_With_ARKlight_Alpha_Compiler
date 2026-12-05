@@ -13,8 +13,8 @@ SOURCES = [
     "js-framework-benchmark (Stefan Krause) and independent 2026 bundle-size roundups -- React, Vue, Svelte and Angular gzip figures, given as ranges because sources vary.",
     "ARKlight's own repositories (README.md, CHANGELOG.md, PROGRESS.md and docs/Foundational/) -- all architecture and feature claims.",
     "ARKlight bundle sizes -- measured by building a one-page site and running gzip -c arklight.js | wc -c, on ARKlight 0.70.6 (alpha) and cross-checked on the PyPI release, 0.70.2.",
-    "TypeScript's own docs -- microsoft/TypeScript-website at 042c248f (docs for TypeScript 6.0.2): tsconfig-reference/scripts/tsconfigRules.ts, options/noEmitOnError.md and the TypeScript 6.0 release notes -- strict-family membership, release history and defaults on the Type Checking page.",
-    "The Type Checking page's failure-behavior tables -- tsc 6.0.2 and the ARKlight compiler (0.66) run on deliberately broken inputs. content/type_checking.py's figures are re-derived from those sources by tools/check_type_checking_data.py.",
+    "TypeScript's own docs -- microsoft/TypeScript-website at 4d5141c3 (docs still built against TypeScript 6.0.3): tsconfig-reference/scripts/tsconfigRules.ts, options/noEmitOnError.md and the TypeScript 6.0 release notes -- strict-family membership, release history and defaults on the Type Checking page.",
+    "The Type Checking page's failure-behavior tables -- tsc 6.0.3 (docs-pinned) and the ARKlight compiler (0.66) run on deliberately broken inputs, re-verified unchanged on 2026-12-05 against both ARKlight alpha 0.70.6 and a real tsc 7.0.2 (npm latest, the from-scratch native port TypeScript shipped 2026-07-08) -- no behavioral drift on either side despite both compilers having moved on. content/type_checking.py's figures are re-derived from those sources by tools/check_type_checking_data.py.",
 ]
 
 # What this site was built and measured with, and what the license gate

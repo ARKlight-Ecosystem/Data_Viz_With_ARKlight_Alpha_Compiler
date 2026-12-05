@@ -1,0 +1,90 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Same install path as .github/workflows/deploy.yml, for the same
+      # reason (see README.md, "Which ARKlight this needs"): PyPI's
+      # main-line `arklight` lacks `# include <markdown.ARKlight>` and
+      # `State(..., scope="global")`, both of which this site's build
+      # (and so these tests) depend on.
+      - name: Install ARKlight-Alpha
+        env:
+          ARKLIGHT_ACCEPT_LICENSE: "1"
+        run: |
+          git clone https://github.com/ARKlight-Ecosystem/ARKlight-Alpha.git /tmp/ARKlight-Alpha
+          pip install -e /tmp/ARKlight-Alpha
+          python -c "import arklight; print('ARKlight', arklight.__version__)"
+
+      - name: Install this project's dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      # generate_assets.py never touches ARKlight (see its own
+      # docstring) -- it only needs to have run at least once so the
+      # PNGs under assets/ exist before the build/test step below reads
+      # them. Committed PNGs already cover a plain checkout; regenerate
+      # anyway so a content/ data change that should move a chart can't
+      # pass CI silently stale.
+      - name: Regenerate chart assets
+        run: python generate_assets.py
+
+      # The actual check. --junitxml is this job's one required output
+      # (the next two steps package and expose it); -v keeps the live
+      # log readable without needing to open the artifact at all for
+      # the common case of "which test failed".
+      - name: Run tests (pytest, JUnit XML)
+        id: pytest
+        env:
+          ARKLIGHT_ACCEPT_LICENSE: "1"
+        run: |
+          mkdir -p test-results
+          python -m pytest -v \
+            --junitxml=test-results/junit.xml \
+            2>&1 | tee test-results/pytest-log.txt
+
+      # Uploaded unconditionally (if: always()) -- a failing run is
+      # exactly the run whose logs and JUnit output matter most, and
+      # the default `if` on a step would skip both the moment pytest's
+      # exit code above makes the job fail.
+      - name: Upload test results and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            test-results/junit.xml
+            test-results/pytest-log.txt
+          retention-days: 30
+          if-no-files-found: error
+
+      # Renders pass/fail counts and failure detail as a GitHub Checks
+      # annotation directly on the run/PR, reading the same JUnit file
+      # the artifact above preserves -- so a reviewer sees the result
+      # without downloading anything, and the raw file is still
+      # archived for anyone who wants it later.
+      - name: Publish JUnit results to the Checks tab
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: pytest results
+          path: test-results/junit.xml
+          reporter: java-junit
+          fail-on-error: false
