@@ -159,7 +159,15 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "margin": "0",
         "flex": "1 1 auto",
         "min-width": "0",
-        "border-radius": "999px",
+        # Was `999px` (full pill). Checked against the actual reference
+        # once dub.link was cloned, not just its palette file: its own
+        # nav/sidebar containers use `rounded-xl` (`sidebar-nav.tsx`),
+        # never a full pill -- `rounded-full` there is reserved for
+        # `Badge` (`packages/ui/src/badge.tsx`) and avatar-style
+        # elements, not nav chrome. `14px` matches this site's own
+        # existing `panel` radius, so the nav reads as "a panel", the
+        # same vocabulary dub.link's container uses.
+        "border-radius": "14px",
     }, allow_redefine=True)
     # No `overflow-x: auto` + `scrollbar-width: none`: a rendered
     # screenshot of index.html at 1440px showed a visible native
@@ -179,7 +187,11 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "font-size": "0.92rem",
         "font-weight": "600",
         "padding": "0.45rem 0.85rem",
-        "border-radius": "999px",
+        # Was `999px`. dub.link's own nav items (`sidebar-nav.tsx`) use
+        # `rounded-lg` (8px); `10px` keeps this site's slightly larger
+        # scale (its buttons below are `10px` too) without reverting to
+        # a pill shape the reference never uses for a clickable link.
+        "border-radius": "10px",
         "color": t["ink"],
         "transition": "background 0.15s ease, color 0.15s ease",
         "&:hover": {"background": t["accent_soft"], "text-decoration": "none"},
@@ -242,6 +254,10 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "color": t["accent"],
         "background": t["accent_soft"],
         "padding": "0.3rem 0.7rem",
+        # Left at `999px`, unlike the buttons/nav above: this is a
+        # non-interactive label, the same role as dub.link's own
+        # `Badge` (`packages/ui/src/badge.tsx`), which is `rounded-full`
+        # there too. Checked, not missed.
         "border-radius": "999px",
         "margin-bottom": "1rem",
     })
@@ -267,7 +283,13 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "color": "#ffffff",
         "font-weight": "600",
         "padding": "0.7rem 1.3rem",
-        "border-radius": "999px",
+        # Was `999px`. dub.link's actual `Button` primitive
+        # (`packages/ui/src/button.tsx`) is `rounded-md`/`rounded-lg`
+        # (6-8px) in every variant, including its own primary CTA --
+        # `rounded-full` on that site is `Badge`'s radius
+        # (`packages/ui/src/badge.tsx`), not a button's. `10px` matches
+        # this site's `cta-ghost` and nav-link radius below.
+        "border-radius": "10px",
         "box-shadow": "0 6px 18px rgba(226, 31, 43, 0.35)",
         "transition": "transform 0.15s ease, background 0.15s ease",
         ":hover:background": t["accent_hover"],
@@ -279,7 +301,9 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "display": "inline-block",
         "font-weight": "600",
         "padding": "0.7rem 1.3rem",
-        "border-radius": "999px",
+        # Was `999px` -- see `cta` above for why this is now a button
+        # radius, not a pill.
+        "border-radius": "10px",
         "border": f"1px solid {t['accent_line']}",
         "color": t["accent"],
         ":hover:background": t["accent_soft"],
@@ -293,7 +317,15 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "margin": "0.2rem 0 0.5rem",
         "color": t["accent"],
     })
-    site.style("pill", {"border-radius": "999px"})
+    # Was named `pill` at `999px`. It's applied only to real
+    # `Button(...)` components (the +/-/reset controls on
+    # `/bundle-size` and `/playground`), not to any badge-like element
+    # -- so both the shape and the name were wrong once dub.link's
+    # actual `Button` primitive (not just its palette) was checked:
+    # buttons there are `rounded-md`/`rounded-lg`, full pill is
+    # `Badge`'s radius. Renamed `btn-compact` to stop implying a shape
+    # this site no longer uses; callers updated in the same patch.
+    site.style("btn-compact", {"border-radius": "10px"})
     site.style("source-note", {"font-size": "0.85rem", "color": t["muted"]})
 
     # ---- Tables -----------------------------------------------------------

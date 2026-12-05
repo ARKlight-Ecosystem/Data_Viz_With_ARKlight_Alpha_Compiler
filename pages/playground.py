@@ -35,7 +35,7 @@ def FrameworkCard(name=None, summary=None, detail=None, is_hero=False):
     return Container(
         Heading(name, level=3),
         Text(summary, class_name="muted"),
-        Button("Toggle details", on_click=Action.toggle_bool("open"), class_name="pill"),
+        Button("Toggle details", on_click=Action.toggle_bool("open"), class_name="btn-compact"),
         Container(
             Text(detail),
             class_name="playground-panel",
@@ -78,9 +78,9 @@ def Counter(label="Live counter", start=0):
         Heading(label, level=3),
         Heading(Bind("count"), level=2, class_name="kpi-value"),
         Container(
-            Button("-1", on_click=Action.decrement("count"), class_name="pill"),
-            Button("Reset", on_click=Action.reset("count"), class_name="pill"),
-            Button("+1", on_click=Action.increment("count"), class_name="pill"),
+            Button("-1", on_click=Action.decrement("count"), class_name="btn-compact"),
+            Button("Reset", on_click=Action.reset("count"), class_name="btn-compact"),
+            Button("+1", on_click=Action.increment("count"), class_name="btn-compact"),
             class_name="cluster",
         ),
         class_name="card",

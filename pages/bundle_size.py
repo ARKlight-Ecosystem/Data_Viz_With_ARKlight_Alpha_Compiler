@@ -108,9 +108,9 @@ def _budget_checker():
         ),
         Heading(Bind("budget_kb"), level=2, class_name="kpi-value"),
         Container(
-            Button("-10", on_click=Action.decrement("budget_kb", 10), class_name="pill"),
-            Button("Reset", on_click=Action.reset("budget_kb"), class_name="pill"),
-            Button("+10", on_click=Action.increment("budget_kb", 10), class_name="pill"),
+            Button("-10", on_click=Action.decrement("budget_kb", 10), class_name="btn-compact"),
+            Button("Reset", on_click=Action.reset("budget_kb"), class_name="btn-compact"),
+            Button("+10", on_click=Action.increment("budget_kb", 10), class_name="btn-compact"),
             class_name="cluster",
         ),
         Container(*rows, class_name="grid"),
