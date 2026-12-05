@@ -99,6 +99,38 @@ ARK/                       Build output. Gitignored, not committed --
                             every time (see "Building it yourself").
 ```
 
+## Design & interaction
+
+Beyond the twelve content pages, the site carries a small layer of
+sitewide interaction, built entirely on ARKlight's `State`/`Bind`/
+`Computed`/`Show` vocabulary -- no hand-written JavaScript anywhere in
+it:
+
+- **Dark / light / system theme**, picked explicitly or following the
+  OS (`prefers-color-scheme`), persisted across pages and reloads, and
+  applied to every chart as well as the page chrome -- so a figure
+  rendered for dark mode isn't just a dark page around a light PNG.
+- **A responsive header** that collapses into a wrapping nav on narrow
+  viewports instead of a horizontal scrollbar.
+- **Scroll-reveal** on every card grid (home, `/architecture`,
+  `/playground`) -- cards fade and slide in on first entering the
+  viewport, skipped entirely for visitors with `prefers-reduced-motion`
+  set.
+
+None of this was free of friction: the theme system in particular ran
+into several real limits in ARKlight's current vocabulary --
+[`docs/build-log/PAIN-POINTS.md`](./docs/build-log/PAIN-POINTS.md) has
+the specifics, including one known, unresolved issue (a brief
+flash of the wrong theme on first paint for light-OS visitors, with no
+pre-paint hook currently available to prevent it). Separately,
+[`docs/build-log/REACT-SVELTE-SEAMS.md`](./docs/build-log/REACT-SVELTE-SEAMS.md)
+documents three places where building this interaction layer surfaced a
+real gap between ARKlight's closed vocabulary and what React or Svelte
+make trivial -- a derivation's extra arguments always being compile-time
+literals, `Repeat` keying by scalar value rather than per-field record
+access, and a component instance's identity being fixed at compile
+time rather than assigned per runtime list item.
+
 ## Building it yourself
 
 ```bash

@@ -13,6 +13,9 @@ current state.
   converging, plus the license-acceptance gate's own history.
 - [`QA-NOTES.md`](./QA-NOTES.md) and [`PAIN-POINTS.md`](./PAIN-POINTS.md) --
   review findings, and the friction hit while adding dark/light mode.
+- [`REACT-SVELTE-SEAMS.md`](./REACT-SVELTE-SEAMS.md) -- three places
+  where ARKlight's closed vocabulary stops behaving like React or
+  Svelte, each confirmed against the installed package's own source.
 - [`RETIRED-ARK-BUNDLE-PIPELINE.md`](./RETIRED-ARK-BUNDLE-PIPELINE.md) --
   the `.ark` single-file bundle, `arklight pack`, and the Android
   "no app to open this" problem it was built to solve. This whole

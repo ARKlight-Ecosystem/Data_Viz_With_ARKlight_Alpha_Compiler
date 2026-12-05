@@ -81,3 +81,45 @@ OUTPUT_MODEL_CARDS = [
         True,
     ),
 ]
+
+# /architecture's second view ("vs React/Svelte"): the three concrete
+# seams found while building this site's own interactive pages, not a
+# restatement of FEATURES above -- FEATURES compares category-level
+# positioning, this compares specific mechanisms a React/Svelte author
+# would reach for on reflex. Full detail, source citations and the
+# verification method for each row live in
+# docs/build-log/REACT-SVELTE-SEAMS.md; this table is the on-site
+# summary, not a replacement for it.
+SEAM_ROWS = [
+    # (mechanism, react_or_svelte, arklight_instead)
+    (
+        "Filtering a list by a live value",
+        "item.includes(searchQuery) -- searchQuery is a live binding, "
+        "re-read on every keystroke.",
+        "Derive.includes_substring(name, substring)'s substring is a "
+        "compile-time Python literal, never a state reference -- true "
+        "of every derivation's extra_args. A live filter needs a fixed, "
+        "enumerable set of literal choices (this page's own view "
+        "toggle, and /faq's category filter, both work this way).",
+    ),
+    (
+        "Per-item record fields in a list",
+        "todos.map(todo => <Item text={todo.text} done={todo.done} />) "
+        "-- each item is an object with several live fields.",
+        "Repeat(name, template=...) keys by the item's own single "
+        "scalar value -- its own docstring calls this out directly as "
+        "\"not per-field access into a list of records.\" No "
+        "{id, text, done}-shaped item exists in the vocabulary today.",
+    ),
+    (
+        "A stateful component per runtime list item",
+        "todos.map(todo => <Accordion key={todo.id} />) -- React mounts "
+        "one independently-keyed instance per array element, however "
+        "many there turn out to be.",
+        "component(state={...})'s instance identity is a per-page "
+        "counter resolved once, at compile time, from how many times "
+        "the call appears in the .py source -- not from a runtime "
+        "list's length. Pairing component(state=...) with Repeat(...) "
+        "for one instance per item isn't expressible today.",
+    ),
+]

@@ -1,5 +1,14 @@
 # /faq -- questions drawn from building this site and from per-page copy
 # already on it, repackaged as Q&A. Checked against ARKlight 0.70.6.
+#
+# Each entry is (question, answer, tag). `tag` feeds pages/faq.py's
+# reactive category-pill filter (State("active_tag", "all") +
+# Show(Predicate.one_of("active_tag", ("all", tag)))) -- a fixed,
+# enumerable set of literal tags, not a free-text field, since
+# Predicate.one_of only ever compares against a literal list
+# (arklight.api.Predicate.one_of), never another state's live value.
+FAQ_TAGS = ("vocabulary", "design", "tooling", "build", "playground")
+
 FAQ = [
     (
         "Why no live charting library -- Chart.js, D3, Plotly?",
@@ -11,6 +20,7 @@ FAQ = [
         "other image. The one sanctioned way to add hand-written "
         "JavaScript is a gated script extension, which prints a "
         "warning on every build.",
+        "vocabulary",
     ),
     (
         "Can Site.style() define hover or focus states?",
@@ -28,6 +38,7 @@ FAQ = [
         "Site.style_selector(...), which this site uses for its page "
         "background, tables and code blocks. The card hover-lift on "
         "every card grid is a real example, not a mockup.",
+        "design",
     ),
     (
         "Does ARKlight support @media queries yet?",
@@ -43,6 +54,7 @@ FAQ = [
         "width via flexbox/grid sizing keywords, with no breakpoint "
         "tied to a device or screen size -- @media is the opt-in exit "
         "from that model, not a replacement for it.",
+        "design",
     ),
     (
         "What counts as an 'experimental' ARKlight API, and why gate it instead of just shipping it?",
@@ -60,6 +72,7 @@ FAQ = [
         "can have -- but gating means the tradeoff surfaces at build "
         "time, every time, instead of being discovered later on a "
         "device nobody tested on.",
+        "vocabulary",
     ),
     (
         "Is there more to arklight search than a one-shot lookup?",
@@ -73,6 +86,7 @@ FAQ = [
         "way an LSP client launches a language server. Since 0.064 the "
         "same command also reads ARKlight's own docs: arklight search "
         "--retrieve-doc, with --file NAME for one document.",
+        "tooling",
     ),
     (
         "Can one on_click fire more than one Action?",
@@ -81,6 +95,7 @@ FAQ = [
         "arklight/ir/validate.py's _validate_action. This is why "
         "/playground builds independent "
         "per-card toggles instead of a mutually-exclusive tab switcher.",
+        "vocabulary",
     ),
     (
         "Is there a pip install arklight package, and which one builds this site?",
@@ -94,6 +109,7 @@ FAQ = [
         "and og-image.svg. Either way, the first arklight command asks "
         "you to accept the license once; set ARKLIGHT_ACCEPT_LICENSE=1 "
         "in CI.",
+        "tooling",
     ),
     (
         "Doesn't TypeScript already catch these mistakes?",
@@ -104,6 +120,7 @@ FAQ = [
         "and a failed check exits 1 "
         "with nothing written. The Type Checking page has the "
         "measurements and the sources.",
+        "build",
     ),
     (
         "What broke while building this site?",
@@ -114,6 +131,7 @@ FAQ = [
         "run in different compiler stages. Nothing about knowing "
         "Python in general predicts that -- it came from reading the "
         "traceback and reasoning about ARKlight's loader specifically.",
+        "build",
     ),
     (
         "Is /playground's interactivity actually real, or simulated?",
@@ -124,5 +142,6 @@ FAQ = [
         "runtime keeps in sync via classList.toggle(...) on every "
         "store change, not a hand-simulated demo. Verified end-to-end "
         "in a headless browser click-through, not just visually.",
+        "playground",
     ),
 ]

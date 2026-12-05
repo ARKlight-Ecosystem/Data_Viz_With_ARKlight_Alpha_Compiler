@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 
-from components.cards import card_class, card_grid
+from components.cards import CARD_REVEAL, card_class, card_grid
 from components.layout import page_shell
 from content.playground import PLAYGROUND_CARDS
 
@@ -42,6 +42,7 @@ def FrameworkCard(name=None, summary=None, detail=None, is_hero=False):
             bind_class=Bind.when("open", "playground-panel-open"),
         ),
         class_name=card_class(is_hero=is_hero),
+        on_reveal=CARD_REVEAL,
     )
 
 
