@@ -1,4 +1,5 @@
 # include <stdlib.ARKlight>
+# include <markdown.ARKlight>
 """
 Composition root.
 
@@ -102,8 +103,20 @@ def playground():
 # be kept consistent by hand -- nothing here enforces it for you. Catch
 # a drift between the two at import time, before a stale nav link or an
 # orphaned route ships silently.
+#
+# `/markdown-demo` is the one deliberate exception: it's not a
+# @site.page(...) route at all -- it's discovered later in the
+# pipeline, from content/markdown-demo.md, by alpha's Markdown-as-
+# content stage (arklight.content.discovery), which this file's own
+# static decorator scan knows nothing about. There's no API today for
+# this module to ask "what markdown routes exist" at import time --
+# discovery for those runs as its own pipeline step, after site.py is
+# already imported -- so this is a manual, hand-maintained carve-out,
+# not a real integration between the two authoring modes. See the
+# README's note on the Markdown/Python seam.
+_MARKDOWN_DISCOVERED_ROUTES = {"/markdown-demo"}
 _registered_routes = set(site.routes.keys())
-_nav_routes = {route for route, _label in ROUTES}
+_nav_routes = {route for route, _label in ROUTES} - _MARKDOWN_DISCOVERED_ROUTES
 assert _registered_routes == _nav_routes, (
     "content.routes.ROUTES and site.py's @site.page(...) decorators "
     f"disagree: {_registered_routes.symmetric_difference(_nav_routes)}"

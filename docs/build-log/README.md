@@ -1,0 +1,22 @@
+# Build log
+
+The main [README](../../README.md) describes the site as it stands today.
+This directory keeps the append-only history of how it got there --
+version-by-version compatibility checks against ARKlight's `main` and
+`alpha` channels, real bugs hit and fixed along the way, and retired
+features -- for anyone who wants the full account rather than just the
+current state.
+
+- [`ARKLIGHT-COMPATIBILITY-LOG.md`](./ARKLIGHT-COMPATIBILITY-LOG.md) --
+  the full `main`-vs-`alpha` feature/version investigation, from this
+  project's original `alpha`-only requirement through both channels
+  converging, plus the license-acceptance gate's own history.
+- [`RETIRED-ARK-BUNDLE-PIPELINE.md`](./RETIRED-ARK-BUNDLE-PIPELINE.md) --
+  the `.ark` single-file bundle, `arklight pack`, and the Android
+  "no app to open this" problem it was built to solve. This whole
+  pipeline was removed when `build.sh` was removed; kept here for
+  context, not because it still runs.
+
+Nothing in this directory is required reading to build or deploy the
+site -- it's background for anyone curious how a specific decision was
+reached.

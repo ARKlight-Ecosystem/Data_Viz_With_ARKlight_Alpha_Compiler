@@ -1,0 +1,11 @@
+# ARKlight itself is not listed here -- it's not on PyPI in the version
+# this site needs (see README.md, "Which ARKlight this needs"). Install
+# it separately from the ARKlight-Alpha repo:
+#
+#   git clone https://github.com/ARKlight-Ecosystem/ARKlight-Alpha.git
+#   ARKLIGHT_ACCEPT_LICENSE=1 pip install -e ./ARKlight-Alpha
+#
+# matplotlib is the only real third-party dependency: generate_assets.py
+# renders the site's chart PNGs offline, before `arklight build` runs.
+# ARKlight has no charting library and never will (see README.md).
+matplotlib

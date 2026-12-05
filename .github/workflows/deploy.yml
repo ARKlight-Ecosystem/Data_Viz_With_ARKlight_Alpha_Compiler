@@ -17,37 +17,38 @@ jobs:
         with:
           python-version: "3.12"
 
-      # `pip install arklight` installs PyPI's main-line release
-      # (0.54.1 when checked), which lacks component(...)/Prop/
-      # ComponentState -- see README.md. This site's /playground needs
-      # them, so the install path is cloning ARKlight's `alpha` branch
-      # and `pip install -e .`.
-      # ARKlight's alpha branch now gates both `pip install -e .` and
-      # the `arklight` CLI itself on license acceptance (previously
-      # only `main`'s build backend did this -- see README.md's
-      # compatibility table). ARKLIGHT_ACCEPT_LICENSE covers both
-      # gates; read the ARKlight repo's LICENSE before setting this in
-      # your own fork.
-      - name: Install ARKlight (alpha branch)
+      # PyPI's main-line `arklight` release lacks component(...)/Prop/
+      # ComponentState -- this site's /playground needs them, so the
+      # install path is cloning the ARKlight-Alpha repo directly
+      # (alpha was split out of ARKlight's own `alpha` branch; see
+      # README.md's "Which ARKlight this needs" section) and
+      # `pip install -e .`.
+      #
+      # Both the editable install and the `arklight` CLI gate on
+      # license acceptance. ARKLIGHT_ACCEPT_LICENSE covers both gates;
+      # read ARKlight-Alpha's LICENSE before setting this in your own
+      # fork.
+      - name: Install ARKlight-Alpha
         env:
           ARKLIGHT_ACCEPT_LICENSE: "1"
         run: |
-          git clone --branch alpha https://github.com/ARKlight-Ecosystem/ARKlight.git /tmp/ARKlight
-          pip install -e /tmp/ARKlight
+          git clone https://github.com/ARKlight-Ecosystem/ARKlight-Alpha.git /tmp/ARKlight-Alpha
+          pip install -e /tmp/ARKlight-Alpha
           pip install matplotlib
           python -c "import arklight; print('ARKlight', arklight.__version__)"
 
-      # build.sh already does the right thing end to end: generates
-      # chart assets, builds site.py -> ARK/, attempts arklight pack,
-      # and degrades gracefully (see README.md, "the mobile 'no app to
-      # open this' problem") if packing fails for any reason -- it
-      # still exits 0 with a deployable ARK/ either way. It also now
-      # pre-flights ARKLIGHT_ACCEPT_LICENSE itself (see build.sh) with
-      # a clearer message than the CLI's own if this env var is missing.
+      # Two steps, run directly rather than through a wrapper script
+      # (the former build.sh is gone -- see docs/build-log/README.md):
+      # regenerate the chart PNGs from content/, then compile site.py
+      # straight to ARK/, which wrangler.jsonc serves from. ARK/ is
+      # gitignored and rebuilt fresh on every deploy, never committed.
+      - name: Generate chart assets
+        run: python generate_assets.py
+
       - name: Build the site
         env:
           ARKLIGHT_ACCEPT_LICENSE: "1"
-        run: bash build.sh
+        run: arklight build site.py -o ARK
 
       # wrangler-action has no package.json/lockfile to detect a wrangler
       # version from in this repo, so it falls back to installing its own

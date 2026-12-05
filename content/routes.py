@@ -26,4 +26,11 @@ ROUTES = [
     ("/changelog", "Changelog"),
     ("/faq", "FAQ"),
     ("/playground", "Playground"),
+    # Markdown-authored, not a @site.page in site.py -- discovered from
+    # content/markdown-demo.md by alpha's Markdown-as-content pipeline
+    # instead. Listed here so the site's own nav links to it; it does
+    # NOT reciprocate -- the page itself renders with alpha's own
+    # synthesized nav/footer, not this site's header/footer. See the
+    # README's note on the Markdown/Python seam.
+    ("/markdown-demo", "Markdown Demo"),
 ]
