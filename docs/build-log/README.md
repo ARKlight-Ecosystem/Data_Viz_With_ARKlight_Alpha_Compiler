@@ -38,6 +38,12 @@ current state.
   and `/verdict`'s framing: what still checks out, what's since been
   partially superseded (a 2026 Stack Overflow survey), and one
   clarifying addition to `/verdict` itself.
+- [`DEBUG-BUILD-FIX.md`](./DEBUG-BUILD-FIX.md) -- a real
+  `arklight build --debug` run against this repo's own `site.py`
+  caught a genuine bug: `content/theme.py`'s design tokens had been
+  accidentally clobbered by an unrelated copy-paste in an earlier
+  commit, breaking the build outright. Root cause, fix, and what was
+  re-verified after.
 
 Nothing in this directory is required reading to build or deploy the
 site -- it's background for anyone curious how a specific decision was

@@ -30,11 +30,17 @@ the dark/light switch itself.
 
 from __future__ import annotations
 
-from site_config import AUTHOR, BASE_URL
+from site_config import AUTHOR, BASE_URL, SITE_EXTRA_OPTIONS
 
 
 def site_options(theme: dict[str, str]) -> dict[str, str]:
     """Keyword arguments for `Site(...)`.
+
+    Only `bg`/`font_family`/`max_width` are theme colors, read from
+    `content.theme.THEME`. `site_config.SITE_EXTRA_OPTIONS` carries
+    every other non-color `Site(...)` decision (`button_text`,
+    `grid_min`, `stack_space`) -- see that module's docstring for why
+    those moved out of here instead of staying as literals.
 
     `author`/`base_url` are read by `arklight.backend.seo.SEOBackend`
     (always-on: robots.txt + a default og-image.svg are written either
@@ -47,9 +53,7 @@ def site_options(theme: dict[str, str]) -> dict[str, str]:
         "bg": theme["bg"],
         "font_family": theme["font"],
         "max_width": theme["max_width"],
-        "button_text": "#ffffff",
-        "grid_min": "15rem",
-        "stack_space": "1.1rem",
+        **SITE_EXTRA_OPTIONS,
         "author": AUTHOR,
         "base_url": BASE_URL,
     }
