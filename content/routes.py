@@ -38,4 +38,12 @@ ROUTES = [
     # synthesized nav/footer, not this site's header/footer. See the
     # README's note on the Markdown/Python seam.
     ("/markdown-demo", "Markdown Demo"),
+    # Same deal, added as a build-time test fixture for the Markdown-
+    # as-content pipeline: exercises every construct in the parser's
+    # table, plus cross-page .md link rewriting. Not reader-facing
+    # prose -- see the file's own header comment.
+    ("/markdown-style-guide", "Markdown Style Guide"),
+    # content/notes/nested-route-check.md -- no `route:` override, so
+    # this entry's path is also the proof the derivation is right.
+    ("/notes/nested-route-check", "Nested Route Check"),
 ]

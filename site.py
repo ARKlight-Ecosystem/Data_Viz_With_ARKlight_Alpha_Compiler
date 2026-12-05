@@ -114,7 +114,11 @@ def playground():
 # already imported -- so this is a manual, hand-maintained carve-out,
 # not a real integration between the two authoring modes. See the
 # README's note on the Markdown/Python seam.
-_MARKDOWN_DISCOVERED_ROUTES = {"/markdown-demo"}
+_MARKDOWN_DISCOVERED_ROUTES = {
+    "/markdown-demo",
+    "/markdown-style-guide",
+    "/notes/nested-route-check",
+}
 _registered_routes = set(site.routes.keys())
 _nav_routes = {route for route, _label in ROUTES} - _MARKDOWN_DISCOVERED_ROUTES
 assert _registered_routes == _nav_routes, (

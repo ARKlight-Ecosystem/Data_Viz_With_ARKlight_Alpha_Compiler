@@ -618,7 +618,7 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         "transform": "translateY(14px)",
         "transition": "opacity 0.5s ease, transform 0.5s ease",
     })
-    site.style_selector(".reveal", {"&.is-visible": {"opacity": "1", "transform": "none"}})
+    site.style_selector(".reveal", {"&.is-visible": {"opacity": "1", "transform": "none"}}, allow_redefine=True)
 
     # ---- Reduced motion -----------------------------------------------------
     # Class-keyed @media blocks are the only form `site.media_query` takes;

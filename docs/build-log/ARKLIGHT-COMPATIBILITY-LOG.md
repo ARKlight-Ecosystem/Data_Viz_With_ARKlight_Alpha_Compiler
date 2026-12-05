@@ -80,6 +80,55 @@ that only one channel provided. `pip install arklight` was a fully
 supported path. That has since changed again -- see the main README's
 "Which ARKlight this needs" for the current, live answer.
 
+**Re-verified again, with a real build against each channel in a clean,
+isolated install (not just an import check).** `main` was PyPI 0.70.2,
+`alpha` was `ARKlight-Alpha` 0.70.6 -- the same two versions the prior
+pass already recorded, unchanged.
+
+- `component`/`Prop`/`ComponentState` confirmed present on **both**
+  channels by direct `hasattr` check against the installed package, not
+  inferred from either's changelog. The "`main` doesn't have this yet"
+  reasoning the README used to give for needing `alpha` is stale as of
+  this pass; see below for what actually still blocks `main`.
+- **A real, reproducing bug, hit on both channels equally, same
+  category as the earlier `.card`/`.nav` collision:**
+  `services/styles.py`'s `site.style_selector(".reveal", ...)` collided
+  with its own earlier `site.style("reveal", ...)` registration --
+  `DuplicateStyleNameError` on `main` 0.70.2 and on `alpha` 0.70.6
+  alike. This one was this project's own oversight, not a new upstream
+  regression: the file's own top-of-file comment already documented
+  the `allow_redefine=True` pattern for exactly this situation, this
+  one call site just hadn't been updated to use it. Fixed the same way
+  as `.card`/`.nav`: `allow_redefine=True` on that call.
+- **Two confirmed reasons `main` still can't build this site**, each
+  from a real build's own traceback, not a guess:
+  - `# include <markdown.ARKlight>` -- `main` raises `SiteLoadError:
+    unrecognized '# include <markdown.ARKlight>'` at parse time, before
+    `site.py` even finishes loading. Confirmed this is specifically the
+    Markdown-as-content directive and not some other failure by
+    temporarily removing the line and the line alone: the next failure
+    was the one below, not a clean build.
+  - `State(..., scope="global")` (`components/layout.py`'s
+    `theme_state()`) -- `main` raises `TypeError: State() got an
+    unexpected keyword argument 'scope'`. Confirmed by the same
+    isolate-and-rebuild method: with the markdown include removed too,
+    this was the next and only remaining failure on `main`.
+- Net effect, as of *this* pass: `main` still cannot build this site,
+  for two concrete, confirmed reasons -- not the one the README used to
+  cite. `alpha` builds clean end-to-end (19 files, 229 internal links
+  checked and resolved, 11 required assets present) once the
+  `.reveal` fix above is applied.
+- Three new Markdown-as-content test fixtures were added this pass
+  (`content/markdown-style-guide.md`, `content/markdown-draft-check.md`,
+  `content/notes/nested-route-check.md`) specifically to get a second,
+  independent real-build confirmation of the local-reference rewriting
+  rules `content/markdown.py` documents (`.md`-link rewriting, the
+  `../assets/...` on-disk image spelling, nested-directory route
+  derivation) and of `draft: true` actually producing no route and no
+  output file -- all four confirmed against the generated HTML, not
+  assumed from the parser's docstring. See the README's "Markdown
+  authoring demo" section for what each one checks.
+
 ## The license-acceptance gate's own history
 
 `main`'s `pip install -e .` refused to build at all until its license

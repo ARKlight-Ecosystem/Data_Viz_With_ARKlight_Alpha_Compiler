@@ -42,15 +42,26 @@ full history -- this README only describes the site as it stands today.
 This project needs **ARKlight's `alpha` channel**, now published as its
 own repo, [`ARKlight-Alpha`](https://github.com/ARKlight-Ecosystem/ARKlight-Alpha)
 (it used to be a branch of the main `ARKlight` repo -- that's since been
-split out). The reason is narrow and concrete: `/playground`
-(`pages/playground.py`) uses `component(...)`/`Prop`/`ComponentState`
-for independently-instanced, stateful cards -- a feature that has, at
-different points, existed only on `alpha`. Check
+split out). The reason used to be `component(...)`/`Prop`/`ComponentState`
+(used by `/playground`'s independently-instanced, stateful cards), but a
+real side-by-side build against both channels (PyPI `main` 0.70.2 and
+`ARKlight-Alpha` 0.70.6) confirmed that feature is now on **both** --
+that's no longer what's blocking a `main` build. Two things actually are,
+confirmed the same way (a real build against each, not a `hasattr` guess):
+
+- **`# include <markdown.ARKlight>`** (this file's own second line,
+  required by the Markdown-as-content pages under `content/*.md` --
+  see "Markdown authoring" below) -- `main` 0.70.2 doesn't recognize it
+  at all: `unrecognized '# include <markdown.ARKlight>' -- expected
+  '<stdlib.ARKlight>' or '<acc.<dotted.module.path>>'`.
+- **`State(..., scope="global")`** (`components/layout.py`'s
+  `theme_state()`, the sitewide theme persistence) --
+  `main` 0.70.2 raises `TypeError: State() got an unexpected keyword
+  argument 'scope'`.
+
+Check
 [`docs/build-log/ARKLIGHT-COMPATIBILITY-LOG.md`](./docs/build-log/ARKLIGHT-COMPATIBILITY-LOG.md)
-if you want the full `main`-vs-`alpha` version history; as of the last
-check there, PyPI's `main`-line `arklight` had actually caught up on
-this feature too, but this repo still pins to `alpha` as the safe,
-verified path.
+for the full history and this latest pass's details.
 
 ```bash
 git clone https://github.com/ARKlight-Ecosystem/ARKlight-Alpha.git
@@ -180,6 +191,26 @@ with the connective tissue between them (shared layout, shared route
 bookkeeping) not yet part of either one's contract. Treat it as a
 preview, not a finished authoring path, until that seam gets its own
 design pass upstream.
+
+**Three more build-time test fixtures**, added to exercise the rest of
+the parser's construct table and the local-reference rewriting rules
+`content/markdown-demo.md` alone didn't reach -- not reader-facing
+prose, each file says so in its own header:
+
+- [`content/markdown-style-guide.md`](./content/markdown-style-guide.md)
+  (`/markdown-style-guide`) -- every remaining construct (lists,
+  blockquote, image, horizontal rule) plus a relative `.md` cross-link
+  to `markdown-demo.md` and a `../assets/...`-spelled local image, both
+  confirmed in a real build to rewrite to `markdown-demo.html` and
+  `assets/arklight-logo.png` respectively.
+- [`content/markdown-draft-check.md`](./content/markdown-draft-check.md)
+  -- `draft: true`, intentionally not in `content/routes.py` or
+  `_MARKDOWN_DISCOVERED_ROUTES`: confirms a draft page gets no route
+  and produces no output file at all.
+- [`content/notes/nested-route-check.md`](./content/notes/nested-route-check.md)
+  (`/notes/nested-route-check`) -- no `route:` override, to confirm a
+  nested `content/` path still derives the right route, and that a
+  `.md` cross-link still resolves correctly one directory level down.
 
 ## The `/type-checking` page
 
