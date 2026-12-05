@@ -139,11 +139,14 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         "font-size": "1.6rem",
         "margin-top": "2.4em",
     })
-    site.style_selector("a:focus-visible, button:focus-visible, summary:focus-visible", {
-        "outline": f"2px solid {t['accent']}",
-        "outline-offset": "3px",
-        "border-radius": "6px",
-    })
+    site.style_selector(
+        "a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible",
+        {
+            "outline": f"2px solid {t['accent']}",
+            "outline-offset": "3px",
+            "border-radius": "6px",
+        },
+    )
 
     # ---- Header, nav, brand ---------------------------------------------
     site.style("site-header", {
@@ -446,6 +449,19 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
     # this site no longer uses; callers updated in the same patch.
     site.style("btn-compact", {"border-radius": "10px"})
     site.style("source-note", {"font-size": "0.85rem", "color": "var(--ark-muted)"})
+    # First `Input(...)` on the site (the /playground task list below).
+    # ARKlight's base stylesheet has no opinion on form controls beyond
+    # the generic `.nav`/`.card` vocabulary, so this gives it the same
+    # opaque-surface look as everything else rather than leaving it as
+    # unstyled browser chrome.
+    site.style("field", {
+        **surface,
+        "border-radius": "10px",
+        "padding": "0.55rem 0.8rem",
+        "font-size": "0.95rem",
+        "color": "var(--ark-text)",
+        "font-family": "inherit",
+    })
 
     # ---- Tables -----------------------------------------------------------
     site.style("table-wrap", {

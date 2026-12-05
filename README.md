@@ -133,7 +133,9 @@ into several real limits in ARKlight's current vocabulary --
 [`docs/build-log/PAIN-POINTS.md`](./docs/build-log/PAIN-POINTS.md) has
 the specifics, including one known, unresolved issue (a brief
 flash of the wrong theme on first paint for light-OS visitors, with no
-pre-paint hook currently available to prevent it). Separately,
+pre-paint hook currently available to prevent it). `/playground` (below)
+is the fuller, dedicated tour of ARKlight's reactive-core vdom beyond
+what this sitewide layer exercises. Separately,
 [`docs/build-log/REACT-SVELTE-SEAMS.md`](./docs/build-log/REACT-SVELTE-SEAMS.md)
 documents three places where building this interaction layer surfaced a
 real gap between ARKlight's closed vocabulary and what React or Svelte
@@ -211,6 +213,36 @@ prose, each file says so in its own header:
   (`/notes/nested-route-check`) -- no `route:` override, to confirm a
   nested `content/` path still derives the right route, and that a
   `.md` cross-link still resolves correctly one directory level down.
+
+## The `/playground` page
+
+A dedicated, live tour of ARKlight's reactive-core vdom (`docs/
+Foundational/DESIGN-NOTES.md`'s 8-stage "Reactive-core vdom staging" --
+real client-side diffing through a vendored `snabbdom` `patch()`, not a
+full-page re-render on every state change), rather than a single
+pattern repeated across sections:
+
+- **Component-owned state + reactive class binding** (Stages 1-2) --
+  a card grid where every card is the same `FrameworkCard` component
+  (`component(state=...)`) called multiple times, each with its own
+  independent `open` state, and two independent `Counter` instances
+  proving neither shares the other's count.
+- **`Computed`/`Derive`, `Watch`, two-way `bind_value`, and `Repeat`/
+  `Show`** (Stages 4-7) -- a live task list: type into a two-way-bound
+  `Input`, `Watch(...)` clears it after each add, `Repeat(...)` patches
+  just the list, and `Show(Predicate.is_empty(...))` covers the
+  zero-items case. Deliberately a list of plain strings, not
+  `{text, done}`-shaped records -- see
+  [`docs/build-log/REACT-SVELTE-SEAMS.md`](./docs/build-log/REACT-SVELTE-SEAMS.md),
+  seam 2, for why `Repeat` doesn't support per-field record access yet.
+- **Event-dispatch modifiers** (Stage 3) -- the same
+  `Action.increment(...)`/`Action.reset(...)` behind three buttons with
+  different `.debounce(...)`/`.throttle(...)`/`.with_modifiers("once")`
+  timing, so the difference is something you click through rather than
+  read about.
+- **State persistence** (Stage 8) isn't re-demoed on this page -- it's
+  already running sitewide, in the dark/light/system theme switch in
+  the header (`State(..., persist=True)`, `components/layout.py`).
 
 ## The `/type-checking` page
 
