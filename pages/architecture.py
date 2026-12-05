@@ -1,6 +1,7 @@
 # include <stdlib.ARKlight>
 from __future__ import annotations
 
+from components.charts import themed_chart
 
 from components.cards import card_class, card_grid
 from components.layout import page_shell
@@ -59,10 +60,9 @@ def architecture(theme: dict[str, str]):
             "HTML/CSS/JS backends -> static files. No step in this chain "
             "runs in the browser.",
         ),
-        Image(
-            src="assets/pipeline-diagram.png",
+        themed_chart(
+            "pipeline-diagram",
             alt="Diagram of ARKlight's compiler pipeline from Python source to static files",
-            class_name="chart",
         ),
         title="Where ARKlight Sits Against the Rest of the Field",
         description="ARKlight compared against its closest relative in each category it touches, not a head-to-head bake-off against peers it doesn't have yet.",

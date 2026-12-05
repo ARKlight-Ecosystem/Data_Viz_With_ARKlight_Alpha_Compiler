@@ -1,6 +1,7 @@
 # include <stdlib.ARKlight>
 from __future__ import annotations
 
+from components.charts import themed_chart
 # `Predicate`/`Show`/`Computed`/`Derive` come from the `# include
 # <stdlib.ARKlight>` preamble above, like every other name on this
 # page. They used to need `from arklight.api import ...` because
@@ -140,10 +141,9 @@ def bundle_size(theme: dict[str, str]):
         Container(*meters, class_name="stack"),
         Heading("Full table", level=2),
         data_table(["Tool", "Gzipped JS", "Source"], rows),
-        Image(
-            src="assets/bundle-size-bar.png",
+        themed_chart(
+            "bundle-size-bar",
             alt="Bar chart: gzipped JavaScript for ARKlight, Svelte, Vue, React, and Angular",
-            class_name="chart",
         ),
         budget_checker,
         title="Bundle Size & Performance",

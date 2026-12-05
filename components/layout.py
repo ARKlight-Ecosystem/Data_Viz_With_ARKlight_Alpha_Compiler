@@ -1,15 +1,26 @@
 # include <stdlib.ARKlight>
 from __future__ import annotations
 
-from content.routes import ROUTES
+from content.routes import PRIMARY_NAV_COUNT, ROUTES
+
+THEME_OPTIONS = (("system", "Auto", 0), ("light", "Light", 1), ("dark", "Dark", 2))
 
 REPO_URL = "https://github.com/ARKlight-Ecosystem/ARKlight"
 SOURCE_URL = "https://github.com/ARKlight-Ecosystem/Data_Viz_With_ARKlight_Alpha_Compiler"
 
 
 def nav():
+    primary, more = ROUTES[:PRIMARY_NAV_COUNT], ROUTES[PRIMARY_NAV_COUNT:]
     return Nav(
-        *[Link(label, href=route) for route, label in ROUTES],
+        *[Link(label, href=route) for route, label in primary],
+        # Native <details>: opens/closes with no JS, keyboard-operable,
+        # and its links are still `.nav a`, so ARKlight's own
+        # active-route highlighting reaches them.
+        Details(
+            Summary("More"),
+            Container(*[Link(label, href=route) for route, label in more], class_name="nav-more-menu"),
+            class_name="nav-more",
+        ),
         class_name="nav",
     )
 
@@ -33,6 +44,60 @@ def brand():
     )
 
 
+def theme_switch():
+    """
+    System / Light / Dark segmented control. Each button writes one
+    integer to the sitewide-persisted `theme_pick` state (0 system, 1
+    light, 2 dark); `is_light` (see `theme_state()`) is what
+    `page_shell()` binds onto `<body>`. A single `on_click=` takes one
+    action, which is why this is three buttons writing one value rather
+    than one cycling button reading and writing two.
+    """
+    return Container(
+        *[
+            Button(
+                label,
+                on_click=Action.set("theme_pick", value),
+                bind_class=Bind.when(f"pick_is_{key}", "theme-opt-on"),
+                class_name="theme-opt",
+                aria_label=f"{label} theme",
+            )
+            for key, label, value in THEME_OPTIONS
+        ],
+        class_name="theme-switch",
+        role="group",
+        aria_label="Color theme",
+    )
+
+
+def theme_state():
+    """
+    Declarations for dark/light/system mode, spliced into every page by
+    `page_shell()`. `State`/`Computed` may only be direct children of
+    `Page(...)`, and nothing is shared between pages automatically, so
+    every page re-declares this same block.
+
+    * `theme_pick` -- the visitor's choice, persisted in `localStorage`
+      under one sitewide key (`scope="global"`), so it carries from page
+      to page instead of being per-path.
+    * `os_light` -- live `prefers-color-scheme: light` match.
+    * `is_light` -- what `<body>` actually binds: an explicit light pick,
+      or "system" while the OS is in light mode.
+    """
+    return [
+        State("theme_pick", 0, persist=True, scope="global"),
+        State("os_light", False, media="(prefers-color-scheme: light)"),
+        State("k_system", 0),
+        State("k_light", 1),
+        State("k_dark", 2),
+        Computed("pick_is_system", deps=("theme_pick", "k_system"), derive=Derive.compare("theme_pick", "k_system", "eq")),
+        Computed("pick_is_light", deps=("theme_pick", "k_light"), derive=Derive.compare("theme_pick", "k_light", "eq")),
+        Computed("pick_is_dark", deps=("theme_pick", "k_dark"), derive=Derive.compare("theme_pick", "k_dark", "eq")),
+        Computed("system_and_os_light", deps=("pick_is_system", "os_light"), derive=Derive.multiply("pick_is_system", "os_light")),
+        Computed("is_light", deps=("pick_is_light", "system_and_os_light"), derive=Derive.max("pick_is_light", "system_and_os_light")),
+    ]
+
+
 def header():
     """
     Brand + nav + CTA row, the layout a 2026 SaaS marketing site (dub.link
@@ -50,6 +115,7 @@ def header():
     return Container(
         brand(),
         nav(),
+        theme_switch(),
         Link("Get Started", href="/getting-started", class_name="cta nav-cta"),
         class_name="site-header-inner container",
     )
@@ -104,14 +170,24 @@ def page_shell(*children, title, description, theme, og_image=None, state=None):
     (content/theme.py's `max_width: "none"`).
     """
     return Page(
+        *theme_state(),
         *(state or []),
-        Header(header(), class_name="site-header"),
-        Main(Container(*children, class_name="container"), class_name="page"),
-        footer(),
+        # `Page(bind_class=...)` is silently dropped (page_render.py only
+        # puts state attributes on <body>), so the theme class lives on
+        # this wrapper; services/styles.py keys the palette swap off
+        # `body:has(.theme-light)`.
+        Container(
+            Link("Skip to content", href="#main", class_name="skip-link"),
+            Header(header(), class_name="site-header"),
+            Main(Container(*children, class_name="container"), class_name="page", id="main"),
+            footer(),
+            class_name="theme-root",
+            bind_class=Bind.when("is_light", "theme-light"),
+        ),
         title=title,
         description=description,
         favicon="assets/favicon.png",
         og_title=title,
         og_description=description,
-        og_image=og_image or "assets/bundle-size-bar.png",
+        og_image=og_image or "assets/bundle-size-bar-dark.png",
     )

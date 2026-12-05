@@ -81,6 +81,7 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         "--ark-accent-soft": t["accent_soft"],
         "--ark-accent-line": t["accent_line"],
         "--ark-ok": t["ok"],
+        "color-scheme": "dark",
     })
     if light_theme is not None:
         lt = light_theme
@@ -94,7 +95,7 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         # everything this site renders lives inside `<body>` -- so this
         # one override block is enough; no selector below needs a
         # `.theme-light` variant of its own.
-        site.style_selector("body.theme-light", {
+        site.style_selector("body:has(.theme-light)", {
             "--ark-text": lt["ink"],
             "--ark-muted": lt["muted"],
             "--ark-border": lt["border"],
@@ -107,6 +108,7 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
             "--ark-accent-soft": lt["accent_soft"],
             "--ark-accent-line": lt["accent_line"],
             "--ark-ok": lt["ok"],
+            "color-scheme": "light",
         })
     site.style_selector("html", {"scroll-behavior": "smooth"})
     site.style_selector("body", {
@@ -166,7 +168,7 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
     site.style("site-header-inner", {
         "display": "flex",
         "align-items": "center",
-        "flex-wrap": "nowrap",
+        "flex-wrap": "wrap",
         "gap": "0.75rem 1rem",
         # `<header>` itself is a flex container by ARKlight's base
         # stylesheet (`header { display: flex; flex-wrap: wrap }`) with
@@ -183,6 +185,15 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         # already gets below.
         "width": "100%",
         "min-width": "0",
+        # Solid bar: the header is `position: sticky`, and before this it
+        # was transparent except for the nav pill, so page content
+        # (chart labels, meter bars) scrolled visibly *behind* the brand
+        # and CTA. Same opaque-surface vocabulary as every other panel.
+        "background": "var(--ark-surface)",
+        "border": "1px solid var(--ark-surface-border)",
+        "border-radius": "16px",
+        "padding": "0.5rem 0.75rem",
+        "box-shadow": "var(--ark-surface-shadow)",
     })
     site.style("brand-group", {
         "display": "flex",
@@ -214,7 +225,9 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         ":hover:text-decoration": "none",
     })
     site.style("nav", {
-        **surface,
+        "background": "none",
+        "border": "none",
+        "box-shadow": "none",
         "display": "flex",
         # `flex-wrap: wrap` -- ARKlight's own base `.nav` rule already
         # sets this, so `allow_redefine=True` would leave it alone
@@ -229,7 +242,7 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         "gap": "0.3rem 0.15rem",
         "padding": "0.4rem",
         "margin": "0",
-        "flex": "1 1 auto",
+        "flex": "1 1 18rem",
         "min-width": "0",
         # Was `999px` (full pill). Checked against the actual reference
         # once dub.link was cloned, not just its palette file: its own
@@ -258,7 +271,7 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         "white-space": "nowrap",
         "font-size": "0.92rem",
         "font-weight": "600",
-        "padding": "0.45rem 0.85rem",
+        "padding": "0.45rem 0.65rem",
         # Was `999px`. dub.link's own nav items (`sidebar-nav.tsx`) use
         # `rounded-lg` (8px); `10px` keeps this site's slightly larger
         # scale (its buttons below are `10px` too) without reverting to
@@ -269,6 +282,42 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         "&:hover": {"background": "var(--ark-accent-soft)", "text-decoration": "none"},
         "&.is-active": {"background": t["accent"], "color": "#ffffff"},
     }, allow_redefine=True)
+    site.style_selector("details.nav-more", {
+        # ARKlight's base `details` rule draws a bordered box; the More
+        # trigger should look like its sibling links instead.
+        "position": "relative",
+        "border": "none",
+        "background": "none",
+        "box-shadow": "none",
+        "padding": "0",
+        "margin": "0",
+    }, allow_redefine=True)
+    site.style_selector(".nav-more summary", {
+        "list-style": "none",
+        "cursor": "pointer",
+        "font-size": "0.92rem",
+        "font-weight": "600",
+        "padding": "0.45rem 0.65rem",
+        "border-radius": "10px",
+        "color": "var(--ark-text)",
+        "&:hover": {"background": "var(--ark-accent-soft)"},
+    })
+    # Opaque popover under the summary; anchored right so it can't run off
+    # the viewport edge on a phone.
+    site.style("nav-more-menu", {
+        "position": "absolute",
+        "right": "0",
+        "top": "calc(100% + 0.4rem)",
+        "z-index": "30",
+        "display": "flex",
+        "flex-direction": "column",
+        "min-width": "12rem",
+        "padding": "0.35rem",
+        "background": "var(--ark-surface)",
+        "border": "1px solid var(--ark-surface-border)",
+        "border-radius": "12px",
+        "box-shadow": "var(--ark-surface-shadow)",
+    })
     site.style("nav-cta", {
         "flex": "0 0 auto",
         "padding": "0.55rem 1.1rem",
@@ -295,7 +344,10 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         "&:hover": {"color": t["accent"]},
     })
     site.style("bento-hero", {
-        "grid-column": "span 2",
+        # `span 2` forces a 2nd implicit column on a 1-column (phone) grid and
+        # overflowed the viewport (470px at 390px wide); `1 / -1` spans
+        # however many columns exist.
+        "grid-column": "1 / -1",
         "background": "linear-gradient(135deg, var(--ark-accent-soft), var(--ark-surface))",
         "border-color": "var(--ark-accent-line)",
     })
@@ -376,9 +428,9 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         # Was `999px` -- see `cta` above for why this is now a button
         # radius, not a pill.
         "border-radius": "10px",
-        "border": f"1px solid {t['accent_line']}",
+        "border": "1px solid var(--ark-accent-line)",
         "color": t["accent"],
-        ":hover:background": t["accent_soft"],
+        ":hover:background": "var(--ark-accent-soft)",
         ":hover:text-decoration": "none",
     })
     site.style("kpi-value", {
@@ -398,7 +450,7 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
     # `Badge`'s radius. Renamed `btn-compact` to stop implying a shape
     # this site no longer uses; callers updated in the same patch.
     site.style("btn-compact", {"border-radius": "10px"})
-    site.style("source-note", {"font-size": "0.85rem", "color": t["muted"]})
+    site.style("source-note", {"font-size": "0.85rem", "color": "var(--ark-muted)"})
 
     # ---- Tables -----------------------------------------------------------
     site.style("table-wrap", {
@@ -417,18 +469,18 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         "font-size": "0.76rem",
         "letter-spacing": "0.08em",
         "text-transform": "uppercase",
-        "color": t["muted"],
+        "color": "var(--ark-muted)",
         "padding": "0.85rem 1rem",
-        "border-bottom": f"1px solid {t['border']}",
+        "border-bottom": "1px solid var(--ark-border)",
         "white-space": "nowrap",
     })
     site.style_selector("td", {
         "padding": "0.75rem 1rem",
         "vertical-align": "top",
-        "border-bottom": f"1px solid {t['border']}",
+        "border-bottom": "1px solid var(--ark-border)",
     })
     site.style_selector("tbody tr:last-child td", {"border-bottom": "none"})
-    site.style_selector("tbody tr:hover", {"background": t["accent_soft"]})
+    site.style_selector("tbody tr:hover", {"background": "var(--ark-accent-soft)"})
 
     # ---- Code -------------------------------------------------------------
     site.style_selector("pre", {
@@ -469,7 +521,7 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
     site.style("site-footer", {
         "margin-top": "3.5rem",
         "padding-top": "1.5rem",
-        "border-top": f"1px solid {t['border']}",
+        "border-top": "1px solid var(--ark-border)",
     })
     site.style("site-footer-inner", {
         "display": "flex",
@@ -496,8 +548,8 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
     })
 
     # ---- Changelog status ---------------------------------------------------
-    site.style("status-done", {"color": t["ok"], "font-weight": "600"})
-    site.style("status-planned", {"color": t["muted"]})
+    site.style("status-done", {"color": "var(--ark-ok)", "font-weight": "600"})
+    site.style("status-planned", {"color": "var(--ark-muted)"})
     site.style("status-in-progress", {"color": t["warn"], "font-weight": "600"})
 
     # ---- /playground detail panel --------------------------------------------
@@ -511,3 +563,54 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         "transition": "max-height 0.25s ease, opacity 0.2s ease",
     })
     site.style("playground-panel-open", {"max-height": "400px", "opacity": "1"})
+
+    # ---- Theme switch (System / Light / Dark) -----------------------------
+    # Same solid-surface vocabulary as `.nav`; the active option reuses the
+    # nav's own "filled accent" look so the two controls read as one family.
+    site.style("theme-switch", {
+        **surface,
+        "display": "inline-flex",
+        "gap": "0.15rem",
+        "padding": "0.25rem",
+        "border-radius": "12px",
+        "flex": "0 0 auto",
+    })
+    site.style("theme-opt", {
+        "background": "transparent",
+        "color": "var(--ark-muted)",
+        "box-shadow": "none",
+        "border": "none",
+        "font-size": "0.82rem",
+        "font-weight": "600",
+        "padding": "0.35rem 0.7rem",
+        "border-radius": "9px",
+        "cursor": "pointer",
+        "transition": "background 0.15s ease, color 0.15s ease",
+        ":hover:background": "var(--ark-accent-soft)",
+        ":hover:color": "var(--ark-text)",
+    })
+    # Defined after `theme-opt`; classes are emitted sorted by name and
+    # "theme-opt-on" > "theme-opt", so it wins when both are present.
+    site.style("theme-opt-on", {"background": "var(--ark-surface-hover)", "color": "var(--ark-text)"})
+
+    # ---- Skip link ---------------------------------------------------------
+    # Off-screen until focused (keyboard users), then pinned top-left.
+    site.style("skip-link", {
+        "position": "absolute",
+        "left": "-999px",
+        "top": "0.5rem",
+        "z-index": "100",
+        "background": t["accent"],
+        "color": "#ffffff",
+        "padding": "0.5rem 1rem",
+        "border-radius": "10px",
+        "font-weight": "600",
+        ":focus:left": "0.75rem",
+    })
+
+    # ---- Reduced motion -----------------------------------------------------
+    # Class-keyed @media blocks are the only form `site.media_query` takes;
+    # these are the "preference" kind (a11y), not viewport breakpoints,
+    # the one use the experimental-API docs say justifies it.
+    for cls in ("card", "cta", "theme-opt", "playground-panel"):
+        site.media_query("prefers-reduced-motion: reduce", cls, {"transition": "none"})

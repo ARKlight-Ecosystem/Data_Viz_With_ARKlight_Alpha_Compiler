@@ -1,6 +1,7 @@
 # include <stdlib.ARKlight>
 from __future__ import annotations
 
+from components.charts import themed_chart
 from components.layout import page_shell
 from components.meters import labeled_meter
 from components.tables import data_table
@@ -152,14 +153,13 @@ def type_checking(theme: dict[str, str]):
             "implicit-any parameter is an error by default and stops being "
             "one with --strict false.",
         ),
-        Image(
-            src="assets/strict-family-growth.png",
+        themed_chart(
+            "strict-family-growth",
             alt=(
                 "Step chart: the number of flags in TypeScript's strict family "
                 "grows from 1 at release 1.0 to 9 at release 5.6, with strict "
                 "itself added at 2.3 and switched on by default in 6.0"
             ),
-            class_name="chart",
         ),
         _strict_family_table(),
         Heading("What ARKlight's Validation stage checks", level=2),
@@ -189,6 +189,6 @@ def type_checking(theme: dict[str, str]):
         ),
         title="What Gets Checked Before Anything Ships",
         description="TypeScript's documented and re-run authoring-time checks compared with what ARKlight's Validation stage measurably does when a build has a mistake in it.",
-        og_image="assets/strict-family-growth.png",
+        og_image="assets/strict-family-growth-dark.png",
         theme=theme,
     )

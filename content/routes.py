@@ -14,15 +14,20 @@ just means that route won't show up in the nav (both are mistakes
 worth catching in review, not something ARKlight enforces for you).
 """
 
+# How many of ROUTES' leading entries stay visible in the header; the rest
+# collapse into a "More" menu (components/layout.py's nav()). Twelve links
+# wrapped to 2-3 rows and made the sticky header ~150px tall.
+PRIMARY_NAV_COUNT = 6
+
 ROUTES = [
     ("/", "Home"),
     ("/bundle-size", "Bundle Size"),
     ("/adoption", "Adoption"),
     ("/architecture", "Architecture"),
     ("/type-checking", "Type Checking"),
-    ("/methodology", "Methodology"),
     ("/verdict", "Verdict"),
     ("/getting-started", "Getting Started"),
+    ("/methodology", "Methodology"),
     ("/changelog", "Changelog"),
     ("/faq", "FAQ"),
     ("/playground", "Playground"),
