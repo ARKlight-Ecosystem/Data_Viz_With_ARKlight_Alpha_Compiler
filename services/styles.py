@@ -14,12 +14,30 @@ Two mechanisms, both part of ARKlight's public authoring API:
 Selectors that collide with one of ARKlight's built-in utility classes
 (`.card`, `.nav`) pass `allow_redefine=True`: the intent is to layer
 this site's look over the built-in rule property by property.
+
+Dark/light mode (`register_site_styles(site, theme, light_theme)`):
+every value that differs between `content/theme.py`'s `THEME` and
+`LIGHT_THEME` is emitted here as a `--ark-*` custom property at `:root`
+(dark, the default) and re-declared under `body.theme-light` (light) --
+never duplicated into a second copy of every rule below. Every rule
+that uses one of those values reads it through `var(--ark-*)`, so the
+whole page repaints from the one class toggle `components/layout.py`'s
+`page_shell()` binds to a persisted `State(...)`; see that module and
+`docs/build-log/QA-NOTES.md` for the full write-up, including the one
+real limitation (persisted state is scoped per page path, not
+sitewide -- there is no page-to-page carry-over today). A handful of
+tokens are intentionally left as plain `theme[...]` literals below
+because they're identical in both dicts (`accent`, `accent_hover`,
+`mono`, `warn`) or deliberately *not* supposed to re-theme at all
+(`code_bg`/`code_fg` -- code blocks stay dark in both modes, see
+QA-NOTES.md) -- turning those into custom properties too would add
+indirection with no behavior behind it.
 """
 
 from __future__ import annotations
 
 
-def register_site_styles(site, theme: dict[str, str]) -> None:
+def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str] | None = None) -> None:
     t = theme
 
     # Solid, opaque panel -- no `backdrop-filter`, no translucency.
@@ -28,13 +46,24 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
     # comments had named without yet having cloned it -- turned out to
     # use flat neutral panels, not glassmorphism, anywhere in its own
     # design system.
+    #
+    # Each value here is a `var(--ark-*)` reference, not a literal `t[...]`
+    # string, specifically so this one dict stays correct under
+    # `body.theme-light` too -- every caller below that splices `surface`
+    # into its own rules repaints with it, with no per-caller light-mode
+    # duplicate needed.
     surface = {
-        "background": t["surface"],
-        "border": f"1px solid {t['surface_border']}",
-        "box-shadow": t["surface_shadow"],
+        "background": "var(--ark-surface)",
+        "border": "1px solid var(--ark-surface-border)",
+        "box-shadow": "var(--ark-surface-shadow)",
     }
 
     # ---- Page foundation ------------------------------------------------
+    # Every custom property a `theme[...]`/`light_theme[...]` pair can
+    # actually disagree on lives here, dark values first -- `body.
+    # theme-light` below re-declares the same names, nothing more. Kept
+    # in the same order as content/theme.py's THEME dict so the two are
+    # easy to eyeball against each other.
     site.style_selector(":root", {
         "--ark-text": t["ink"],
         "--ark-muted": t["muted"],
@@ -43,14 +72,57 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "--ark-border": t["border"],
         "--ark-code-bg": t["accent_soft"],
         "--ark-mono": t["mono"],
+        "--ark-bg-gradient": t["bg_gradient"],
+        "--ark-surface": t["surface"],
+        "--ark-surface-hover": t["surface_hover"],
+        "--ark-surface-border": t["surface_border"],
+        "--ark-surface-shadow": t["surface_shadow"],
+        "--ark-surface-shadow-hover": t["surface_shadow_hover"],
+        "--ark-accent-soft": t["accent_soft"],
+        "--ark-accent-line": t["accent_line"],
+        "--ark-ok": t["ok"],
     })
+    if light_theme is not None:
+        lt = light_theme
+        # `body`, not `:root`/`html`: `Page(...)` maps to `<body>`
+        # (arklight/backend/html/tag_map.py), and `bind_class=` is a
+        # generic prop any node accepts (arklight/backend/html/attrs.py),
+        # so `components/layout.py`'s `page_shell()` can bind this class
+        # straight onto `Page(...)` itself with no extra wrapper element.
+        # CSS custom properties re-declared on `body` still cascade to
+        # every descendant exactly like a `:root` declaration would --
+        # everything this site renders lives inside `<body>` -- so this
+        # one override block is enough; no selector below needs a
+        # `.theme-light` variant of its own.
+        site.style_selector("body.theme-light", {
+            "--ark-text": lt["ink"],
+            "--ark-muted": lt["muted"],
+            "--ark-border": lt["border"],
+            "--ark-bg-gradient": lt["bg_gradient"],
+            "--ark-surface": lt["surface"],
+            "--ark-surface-hover": lt["surface_hover"],
+            "--ark-surface-border": lt["surface_border"],
+            "--ark-surface-shadow": lt["surface_shadow"],
+            "--ark-surface-shadow-hover": lt["surface_shadow_hover"],
+            "--ark-accent-soft": lt["accent_soft"],
+            "--ark-accent-line": lt["accent_line"],
+            "--ark-ok": lt["ok"],
+        })
     site.style_selector("html", {"scroll-behavior": "smooth"})
     site.style_selector("body", {
-        "background": t["bg_gradient"],
+        "background": "var(--ark-bg-gradient)",
         "background-attachment": "fixed",
         "padding-top": "1rem",
         "font-size": "1.02rem",
         "-webkit-font-smoothing": "antialiased",
+        # The class itself carries no rules of its own -- only the
+        # `:root`/`.theme-light` custom-property swap above and the
+        # `.theme-toggle` icon swap below key off it -- but `transition`
+        # has to live on the element the repainted properties are
+        # actually read on, so the fade is declared here rather than on
+        # `:root`, where `background`/`color`/`border-color` aren't
+        # literally resolved.
+        "transition": "background 0.2s ease",
     })
     # ---- Edge-to-edge content container ----------------------------------
     # `body` itself no longer caps width at all (content/theme.py's
@@ -66,7 +138,7 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "max-width": t["content_width"],
         "margin": "0 auto",
     })
-    site.style_selector("::selection", {"background": t["accent_line"]})
+    site.style_selector("::selection", {"background": "var(--ark-accent-line)"})
     site.style_selector("h1, h2, h3", {"letter-spacing": "-0.025em"})
     site.style_selector("h2", {
         "font-size": "1.6rem",
@@ -137,7 +209,7 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "font-size": "1.15rem",
         "font-weight": "800",
         "letter-spacing": "-0.02em",
-        "color": t["ink"],
+        "color": "var(--ark-text)",
         ":hover:color": t["accent"],
         ":hover:text-decoration": "none",
     })
@@ -192,9 +264,9 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         # scale (its buttons below are `10px` too) without reverting to
         # a pill shape the reference never uses for a clickable link.
         "border-radius": "10px",
-        "color": t["ink"],
+        "color": "var(--ark-text)",
         "transition": "background 0.15s ease, color 0.15s ease",
-        "&:hover": {"background": t["accent_soft"], "text-decoration": "none"},
+        "&:hover": {"background": "var(--ark-accent-soft)", "text-decoration": "none"},
         "&.is-active": {"background": t["accent"], "color": "#ffffff"},
     }, allow_redefine=True)
     site.style("nav-cta", {
@@ -212,20 +284,20 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "margin": "0",
         "transition": "transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease",
         ":hover:transform": "translateY(-2px)",
-        ":hover:box-shadow": t["surface_shadow_hover"],
-        ":hover:background": t["surface_hover"],
+        ":hover:box-shadow": "var(--ark-surface-shadow-hover)",
+        ":hover:background": "var(--ark-surface-hover)",
         ":hover:text-decoration": "none",
     }, allow_redefine=True)
     site.style_selector("a.card", {
         "display": "block",
         "font-weight": "600",
-        "color": t["ink"],
+        "color": "var(--ark-text)",
         "&:hover": {"color": t["accent"]},
     })
     site.style("bento-hero", {
         "grid-column": "span 2",
-        "background": f"linear-gradient(135deg, {t['accent_soft']}, {t['surface']})",
-        "border-color": t["accent_line"],
+        "background": "linear-gradient(135deg, var(--ark-accent-soft), var(--ark-surface))",
+        "border-color": "var(--ark-accent-line)",
     })
     site.style("panel", {
         **surface,
@@ -233,7 +305,7 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "padding": "0.9rem 1.15rem",
         "margin": "0.75rem 0",
     })
-    site.style_selector("details.panel[open]", {"background": t["surface_hover"]})
+    site.style_selector("details.panel[open]", {"background": "var(--ark-surface-hover)"})
     site.style_selector("summary", {"font-size": "1.02rem"})
     site.style("hero", {
         **surface,
@@ -241,8 +313,8 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "padding": "clamp(1.75rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem)",
         "margin-bottom": "1.5rem",
         "background": (
-            f"radial-gradient(700px circle at 100% 0%, {t['accent_soft']} 0%, transparent 60%), "
-            f"{t['surface']}"
+            "radial-gradient(700px circle at 100% 0%, var(--ark-accent-soft) 0%, transparent 60%), "
+            "var(--ark-surface)"
         ),
     })
     site.style("eyebrow", {
@@ -252,7 +324,7 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "letter-spacing": "0.12em",
         "text-transform": "uppercase",
         "color": t["accent"],
-        "background": t["accent_soft"],
+        "background": "var(--ark-accent-soft)",
         "padding": "0.3rem 0.7rem",
         # Left at `999px`, unlike the buttons/nav above: this is a
         # non-interactive label, the same role as dub.link's own
@@ -273,7 +345,7 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
     })
     site.style("lead", {
         "font-size": "clamp(1.08rem, 1.6vw, 1.3rem)",
-        "color": t["muted"],
+        "color": "var(--ark-muted)",
         "max-width": "62ch",
         "margin-bottom": "1.75rem",
     })

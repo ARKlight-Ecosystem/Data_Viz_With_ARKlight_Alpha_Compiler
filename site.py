@@ -34,12 +34,12 @@ import pages.playground
 import pages.type_checking
 import pages.verdict
 from content.routes import ROUTES
-from content.theme import THEME
+from content.theme import LIGHT_THEME, THEME
 from services.styles import register_site_styles
 from services.theming import site_options
 
 site = Site(**site_options(THEME))
-register_site_styles(site, THEME)
+register_site_styles(site, THEME, LIGHT_THEME)
 
 
 @site.page("/")

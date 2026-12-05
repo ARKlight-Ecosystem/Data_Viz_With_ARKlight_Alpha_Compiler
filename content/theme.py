@@ -101,3 +101,60 @@ THEME = {
     "ok": "#4ade80",
     "warn": "#e21f2b",
 }
+
+# -- Light mode ----------------------------------------------------------
+# This site was dark-only until now. Added, not derived from THEME by an
+# inversion formula: every value below is read off dub.link's own *light*
+# neutral scale (`packages/tailwind-config/themes.css`'s `:root, .light`
+# block -- the counterpart to the `.dark` block THEME's own surface/border
+# tokens above were already pulled from), the same "real reference
+# tokens, not invented ones" rule THEME follows.
+#
+# `accent`/`accent_hover` are repeated unchanged from THEME on purpose:
+# brand color doesn't flip with the theme, only the neutral scale around
+# it does -- confirmed against dub.link's own `.dark`/`.light` blocks,
+# which likewise leave no brand-color custom property redefined between
+# the two, only the neutral `--bg-*`/`--border-*`/`--content-*` ramps.
+#
+# Only the keys that actually change between modes live here.
+# `bg`/`font`/`mono`/`max_width`/`content_width` are Site(...)-level
+# build options (services/theming.py's site_options()), read once at
+# build time from THEME alone -- there is no second `Site(...)` call, so
+# a runtime theme switch can never repaint those four. `code_bg`/
+# `code_fg` are deliberately omitted too: code blocks stay dark in both
+# modes (see docs/build-log/QA-NOTES.md, "Code blocks stay dark in light
+# mode"), so they're read from THEME regardless of which mode is active
+# rather than duplicated here with the same values.
+LIGHT_THEME = {
+    "ink": "#171717",  # dub.link light `--content-emphasis` (23 23 23)
+    "muted": "#737373",  # dub.link light `--content-subtle` (115 115 115)
+    "accent": "#e21f2b",
+    "accent_hover": "#ff4450",
+    "border": "rgba(23, 23, 23, 0.12)",
+    "bg_gradient": (
+        "radial-gradient(1000px circle at 8% -8%, rgba(226, 31, 43, 0.08) 0%, transparent 55%), "
+        "radial-gradient(900px circle at 96% 2%, rgba(23, 23, 23, 0.05) 0%, transparent 52%), "
+        "radial-gradient(1000px circle at 50% 112%, rgba(23, 23, 23, 0.04) 0%, transparent 58%), "
+        "linear-gradient(165deg, #ffffff 0%, #fafafa 100%)"
+    ),
+    # dub.link light `--bg-muted` (250 250 250) / `--bg-subtle`
+    # (245 245 245) / `--border-default` (212 212 212) -- the same
+    # muted/subtle/default tier THEME's own surface/surface_hover/
+    # surface_border were pulled from, just read off the `.light` block
+    # of the same source file instead of `.dark`.
+    "surface": "#fafafa",
+    "surface_hover": "#f5f5f5",
+    "surface_border": "#d4d4d4",
+    # Dark-mode shadows are near-black at fairly high alpha, correct for
+    # lifting a panel off a near-black page; the same values on a white
+    # page would render as a muddy grey smear rather than a shadow, so
+    # these are real light-mode shadow values (soft, low-alpha) -- e.g.
+    # dub.link's own light-mode surfaces use a comparably soft
+    # `shadow-sm`, not a dark panel's heavier shadow -- not THEME's
+    # shadow strings reused.
+    "surface_shadow": "0 1px 2px rgba(0, 0, 0, 0.06), 0 10px 30px rgba(0, 0, 0, 0.08)",
+    "surface_shadow_hover": "0 2px 4px rgba(0, 0, 0, 0.08), 0 18px 40px rgba(226, 31, 43, 0.12)",
+    "accent_soft": "rgba(226, 31, 43, 0.08)",
+    "accent_line": "rgba(226, 31, 43, 0.4)",
+    "ok": "#1a7f37",  # dub.link light `--content-success` (22 163 74), darkened for AA on white
+}
