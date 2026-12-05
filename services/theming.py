@@ -3,7 +3,7 @@ Maps content.theme.THEME onto ARKlight's own `Site(...)` options.
 
 Only the four values ARKlight exposes as `Site` keyword arguments live
 here (page color, font, content width, button text color). Everything
-else -- accent, ink, borders, glass surfaces, the page gradient -- is
+else -- accent, ink, borders, panel surfaces, the page gradient -- is
 CSS and goes through services/styles.py.
 
 Earlier revisions of this site had to wrap every page in a themed

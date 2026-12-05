@@ -22,12 +22,16 @@ from __future__ import annotations
 def register_site_styles(site, theme: dict[str, str]) -> None:
     t = theme
 
-    glass = {
-        "background": t["glass_bg"],
-        "backdrop-filter": t["glass_blur"],
-        "-webkit-backdrop-filter": t["glass_blur"],
-        "border": f"1px solid {t['glass_border']}",
-        "box-shadow": t["glass_shadow"],
+    # Solid, opaque panel -- no `backdrop-filter`, no translucency.
+    # Was `glass` (translucent white over a blurred page gradient);
+    # dropped per-request once dub.link -- the reference these
+    # comments had named without yet having cloned it -- turned out to
+    # use flat neutral panels, not glassmorphism, anywhere in its own
+    # design system.
+    surface = {
+        "background": t["surface"],
+        "border": f"1px solid {t['surface_border']}",
+        "box-shadow": t["surface_shadow"],
     }
 
     # ---- Page foundation ------------------------------------------------
@@ -138,23 +142,38 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         ":hover:text-decoration": "none",
     })
     site.style("nav", {
-        **glass,
+        **surface,
         "display": "flex",
-        # Explicit here, not left to inherit from ARKlight's base `.nav`
-        # rule (which sets `flex-wrap: wrap`): `allow_redefine=True`
-        # merges property by property, so anything this dict doesn't
-        # name falls through to the base rule unchanged. Same reasoning
-        # as `site-header-inner`'s `width`/`min-width` above.
-        "flex-wrap": "nowrap",
-        "overflow-x": "auto",
-        "gap": "0.15rem",
+        # `flex-wrap: wrap` -- ARKlight's own base `.nav` rule already
+        # sets this, so `allow_redefine=True` would leave it alone
+        # even unstated; named explicitly anyway as the one property
+        # this block actively depends on (see the scrollbar note
+        # below), not left to an inherited default a future edit here
+        # could silently drop. No `overflow-x`/scrollbar handling
+        # needed with wrapping on: an 11-link pill wraps onto a second
+        # row instead of overflowing, on every browser, with no
+        # `::-webkit-scrollbar` escape hatch required.
+        "flex-wrap": "wrap",
+        "gap": "0.3rem 0.15rem",
         "padding": "0.4rem",
         "margin": "0",
         "flex": "1 1 auto",
         "min-width": "0",
         "border-radius": "999px",
-        "scrollbar-width": "none",
     }, allow_redefine=True)
+    # No `overflow-x: auto` + `scrollbar-width: none`: a rendered
+    # screenshot of index.html at 1440px showed a visible native
+    # scrollbar under the nav pill once all 11 links stopped fitting
+    # on one row. `scrollbar-width: none` only hides that bar in
+    # Firefox -- Chrome/Safari need `::-webkit-scrollbar`, which isn't
+    # in ARKlight's closed pseudo-element vocabulary
+    # (`arklight/backend/css/selectors.py`'s `PSEUDO_ELEMENTS`) and,
+    # per `docs/Foundational/CONFIGURABILITY.md`, isn't a gap worth
+    # reaching `script-extension` for over one scrollbar. Letting the
+    # pill wrap onto a second row instead -- an intrinsic, no-@media
+    # fix, exactly the kind `css-media-queries`' "deliberate permanent
+    # tradeoff" section says to prefer -- removes the need to hide a
+    # scrollbar at all, on every browser.
     site.style_selector(".nav a", {
         "white-space": "nowrap",
         "font-size": "0.92rem",
@@ -175,14 +194,14 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
 
     # ---- Surfaces -------------------------------------------------------
     site.style("card", {
-        **glass,
+        **surface,
         "border-radius": "16px",
         "padding": "1.25rem 1.4rem",
         "margin": "0",
         "transition": "transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease",
         ":hover:transform": "translateY(-2px)",
-        ":hover:box-shadow": t["glass_shadow_hover"],
-        ":hover:background": t["glass_bg_hover"],
+        ":hover:box-shadow": t["surface_shadow_hover"],
+        ":hover:background": t["surface_hover"],
         ":hover:text-decoration": "none",
     }, allow_redefine=True)
     site.style_selector("a.card", {
@@ -193,25 +212,25 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
     })
     site.style("bento-hero", {
         "grid-column": "span 2",
-        "background": f"linear-gradient(135deg, {t['accent_soft']}, {t['glass_bg']})",
+        "background": f"linear-gradient(135deg, {t['accent_soft']}, {t['surface']})",
         "border-color": t["accent_line"],
     })
-    site.style("glass", {
-        **glass,
+    site.style("panel", {
+        **surface,
         "border-radius": "14px",
         "padding": "0.9rem 1.15rem",
         "margin": "0.75rem 0",
     })
-    site.style_selector("details.glass[open]", {"background": t["glass_bg_hover"]})
+    site.style_selector("details.panel[open]", {"background": t["surface_hover"]})
     site.style_selector("summary", {"font-size": "1.02rem"})
     site.style("hero", {
-        **glass,
+        **surface,
         "border-radius": "24px",
         "padding": "clamp(1.75rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem)",
         "margin-bottom": "1.5rem",
         "background": (
             f"radial-gradient(700px circle at 100% 0%, {t['accent_soft']} 0%, transparent 60%), "
-            f"{t['glass_bg']}"
+            f"{t['surface']}"
         ),
     })
     site.style("eyebrow", {
@@ -279,7 +298,7 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
 
     # ---- Tables -----------------------------------------------------------
     site.style("table-wrap", {
-        **glass,
+        **surface,
         "border-radius": "16px",
         "overflow-x": "auto",
         "margin": "1rem 0",
@@ -329,11 +348,11 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
     # ---- Charts and figures -------------------------------------------------
     # Charts are now generated (generate_assets.py) with a dark
     # figure/axes background matching this theme, so the wrapper
-    # behind them is dark glass too instead of the old white card --
-    # a white box around a dark chart image read as a mismatched crop,
-    # not a deliberate frame.
+    # behind them is a solid dark panel too instead of the old white
+    # card -- a white box around a dark chart image read as a
+    # mismatched crop, not a deliberate frame.
     site.style("chart", {
-        **glass,
+        **surface,
         "max-width": "100%",
         "height": "auto",
         "border-radius": "16px",

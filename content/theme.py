@@ -1,13 +1,23 @@
 """
 Design tokens for the whole site -- pure data, no behavior.
 
-The look is now "brand-matched": pulled directly from
-assets/arklight-badge.svg's own gradients (near-black panel,
-`#e21f2b` red, a silver-to-slate metallic border gradient) instead of
-the earlier rust-on-cream palette, which looked good but didn't match
-ARKlight's actual mascot/badge branding at all. Soft frosted surfaces
-for cards and the nav still apply -- just dark glass instead of light
-glass -- so the page gradient keeps showing through.
+Brand-matched: pulled from assets/arklight-badge.svg's own gradients
+(near-black panel, `#e21f2b` red, a silver-to-slate metallic border
+gradient). Surfaces are solid now, not frosted/blurred glass -- the
+earlier "dark glass" pass (translucent `rgba(255,255,255,0.045)`
+panels + `backdrop-filter: blur(18px)`) was written before
+`dub.link` (the actual reference this site's comments had been
+citing by name) was ever cloned and looked at, so it drifted into a
+liquid-glass look nothing in the real reference supports. Re-pulled
+from `dub.link/packages/tailwind-config/themes.css`'s own `.dark`
+neutral scale instead (`--bg-default/-muted/-subtle/-emphasis`,
+`--border-muted/-subtle/-default/-emphasis`) -- flat, opaque panels,
+no blur anywhere, with ARKlight's own red accent and off-white ink
+kept on top of that neutral base rather than dub.link's pure
+grayscale ink. The one dub.link technique that *is* kept is its own
+non-blur gradient wash (their Tailwind config ships an animated
+"aurora" background) -- `bg_gradient` below is the same idea, static,
+as the page backdrop.
 
 How these values reach the page is in services/styles.py, which turns
 them into `Site(...)` options and `site.style_selector(...)` rules.
@@ -69,13 +79,18 @@ THEME = {
         "radial-gradient(1000px circle at 50% 112%, rgba(138, 138, 146, 0.12) 0%, transparent 58%), "
         "linear-gradient(165deg, #121214 0%, #0c0c0e 100%)"
     ),
-    # -- frosted surfaces (dark glass over the dark gradient) ------------
-    "glass_bg": "rgba(255, 255, 255, 0.045)",
-    "glass_bg_hover": "rgba(255, 255, 255, 0.075)",
-    "glass_border": "rgba(255, 255, 255, 0.10)",
-    "glass_blur": "blur(18px) saturate(140%)",
-    "glass_shadow": "0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35)",
-    "glass_shadow_hover": "0 2px 4px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(226, 31, 43, 0.16)",
+    # -- solid surfaces (opaque panels, no blur/translucency) ------------
+    # Values are dub.link's own dark-mode neutral scale
+    # (packages/tailwind-config/themes.css's `.dark`), not re-derived
+    # or approximated: `--bg-muted` (23,23,23) for the resting panel,
+    # `--bg-subtle` (38,38,38) on hover, `--border-subtle` (64,64,64)
+    # for the hairline. Opaque, so no page gradient shows through --
+    # that's the point of dropping glass, not a side effect of it.
+    "surface": "#171717",
+    "surface_hover": "#262626",
+    "surface_border": "#404040",
+    "surface_shadow": "0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.35)",
+    "surface_shadow_hover": "0 2px 4px rgba(0, 0, 0, 0.35), 0 18px 40px rgba(226, 31, 43, 0.16)",
     # -- accents derived from the main one -------------------------------
     "accent_soft": "rgba(226, 31, 43, 0.12)",
     "accent_line": "rgba(226, 31, 43, 0.45)",

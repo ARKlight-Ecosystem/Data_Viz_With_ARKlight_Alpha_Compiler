@@ -8,7 +8,7 @@ from content.faq import FAQ
 
 def faq(theme: dict[str, str]):
     entries = [
-        Details(Summary(question), Text(answer), class_name="glass")
+        Details(Summary(question), Text(answer), class_name="panel")
         for question, answer in FAQ
     ]
     return page_shell(
