@@ -1,22 +1,62 @@
-# Simple Data Visualization Using ARKlight and Python
+<table width="100%">
+<tr>
+<td width="180" valign="middle" align="center">
 
-A small comparison site -- **"ARKlight vs. Traditional Frontend
-Frameworks"** -- built *in* ARKlight, *about* ARKlight, shipped as a
-single sealed `.ark` bundle. Eleven static pages (bundle-size and
-adoption charts, a feature table, a TypeScript-vs-ARKlight
-type-checking comparison, methodology, and an honest verdict page,
-among others) built entirely from Python, with no hand-written
-HTML/CSS/JS.
+<img src="https://raw.githubusercontent.com/ARKlight-Ecosystem/ARKlight/main/ARKlight-logo.png" alt="ARKlight">
 
-It exists as a working example of what ARKlight can and can't do,
-not just a write-up describing it -- see [`PLAN.md`](./PLAN.md) for the
-full design brief, the frozen dataset, and the source list.
+</td>
+<td valign="middle">
+<div align="center">
+
+# ARKlight vs. Traditional Frontend Frameworks
+
+**A small comparison site built *in* ARKlight, *about* ARKlight — eleven static pages (bundle-size and adoption charts, a feature table, a TypeScript-vs-ARKlight type-checking comparison, methodology, and an honest verdict page) built entirely from Python, with no hand-written HTML/CSS/JS, shipped as a single sealed `.ark` bundle.**
+
+Motto: **The Site Is the Argument**
+
+[![Built with](https://img.shields.io/badge/built%20with-ARKlight%20alpha-3776AB?style=flat-square&logo=python&logoColor=white)](https://github.com/ARKlight-Ecosystem/ARKlight/tree/alpha)
+[![Deploy](https://img.shields.io/badge/deploys%20to-Cloudflare%20Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)](#deploying-to-cloudflare-workers)
+[![Bundle](https://img.shields.io/badge/offline-.ark%20bundle-181717?style=flat-square&logo=github)](ARK/arklight-vs-frontend.ark)
+[![Part of](https://img.shields.io/badge/part%20of-ARKlight%20Ecosystem-181717?style=flat-square&logo=github)](https://github.com/ARKlight-Ecosystem)
+
+</div>
+</td>
+</tr>
+</table>
+
+---
+
+It exists as a working example of what ARKlight can and can't do, not
+just a write-up describing it. **Note on the paragraph this replaces:**
+earlier revisions pointed to a `PLAN.md` for the design brief, frozen
+dataset, and source list — that file is not present in this checkout
+(confirmed directly: no `PLAN.md` anywhere in the working tree, shallow-
+clone history notwithstanding, since a shallow clone still contains the
+full HEAD working tree). The dataset itself still exists and is still
+the single source of truth, just under a different name than this
+README claimed: `content/sources.py` plus the individual `content/*.py`
+modules (`adoption.py`, `bundle_size.py`, `type_checking.py`, etc.) are
+what `site.py` and `generate_assets.py` actually import from today. Both
+`PLAN.md` references below are updated to point there instead of to a
+file that no longer resolves.
 
 ## ⚠️ Built against ARKlight's `alpha` branch, not `main`
 
-This project targets ARKlight's **`alpha` branch**, which is ahead of
-`main` and is **not** what you get from a default clone or a
-released package. Concretely, at the time this was built:
+**Current status, verified directly today (see the final entry in this
+log below for the full account): this blanket claim is now out of
+date.** This project builds end-to-end against a clean
+`pip install arklight` (current PyPI main-line, `0.70.2`) as well as
+`alpha` (`0.70.6`) -- both actually run, not just checked for
+`hasattr`. The one thing that *did* briefly break both builds was
+unrelated to `alpha`-vs-`main` entirely: a real style-collision bug in
+`services/styles.py`, now fixed (see below). The table immediately
+below is kept as the original historical snapshot, same as the rest of
+this section's append-only log -- read the bottom entry first if you
+only read one.
+
+This project originally targeted ARKlight's **`alpha` branch**, which
+was ahead of `main` and was **not** what you'd get from a default
+clone or a released package. Concretely, at the time this was built:
 
 | | `main` | `alpha` (used here) |
 |---|---|---|
@@ -111,6 +151,55 @@ same 16 files, byte-identical apart from `sbom.txt`'s build timestamp.
 Note that `alpha` has no `v0.067` release yet: it reports `0.066`, with
 the first piece of the `v0.067` slot (`Provider`, stage 3/6) already in.
 
+**Re-verified today against current `main` (PyPI `0.70.2`) and current
+`alpha` (`0.70.6`, same commit as the dedicated `ARKlight-Alpha` repo --
+the two are mirrors of each other now, not two different things).**
+This pass went further than `hasattr` checks: both were installed clean
+(`pip install arklight==0.70.2` in one venv, a fresh `alpha` clone +
+`pip install -e .` in another) and the actual site was built
+end-to-end against each.
+
+- `component`/`Prop`/`ComponentState` -- the feature
+  `services/compatibility.py`'s guard existed to check -- are now
+  present on **both** channels, confirmed by import and by a
+  successful build using them (`/playground`, `/bundle-size`). Main
+  caught up again, the same pattern as `Site.style`/head-metadata
+  before it. The guard's hard `SystemExit` has been removed; it's now
+  an informational print, because a gate that can no longer be correct
+  in either direction (it might wrongly block a now-working `main`, or
+  wrongly pass an install that's missing something else entirely) is
+  worse than reporting what's actually installed. See the module
+  docstring in `services/compatibility.py` for the full reasoning.
+- The one real difference left, found by diffing `arklight/` between
+  fresh clones of `ARKlight` and `ARKlight-Alpha` directly rather than
+  trusting either README: alpha ships an extra `seo` backend
+  (`robots.txt`, `og-image.svg` appear in the build output; main's
+  build doesn't produce them). Cosmetic for this project -- nothing in
+  `pages/` or `content/` depends on those files existing.
+- **A real, currently-reproducing bug was found in the process, on
+  both channels equally:** a clean build of this exact repo failed on
+  **both** `main` and `alpha` with `site.style('card', ...) collides
+  with a built-in utility class of the same name`. ARKlight's base
+  stylesheet (`arklight/backend/css/base_stylesheet.py`) now ships
+  `.card` and `.nav` as built-in utility classes -- neither existed, or
+  at least wasn't enforced this strictly, when `services/styles.py`'s
+  glass re-skin was written, and `site.style()` now hard-fails on an
+  undeclared name collision instead of silently merging. This wasn't
+  an `alpha`-vs-`main` issue at all; it would have broken either
+  install. Fixed by adding `allow_redefine=True` to both calls in
+  `services/styles.py` -- the file's own comments already describe
+  wanting exactly that layered-merge behavior, so this is the intended
+  opt-in the error message asks for, not a workaround. Verified by a
+  full rebuild on both channels afterward: both now produce a complete
+  `ARK/` (`main`: 19 files; `alpha`: 21, the 2 extra being the `seo`
+  backend's output), with no further errors.
+
+Net effect: **there is currently no feature this project needs that
+only one channel provides.** Pick `alpha` if you want the `seo`
+backend's two extra files; otherwise `pip install arklight` is a fully
+supported, verified path today, which it was not when this section was
+first written.
+
 ## The `/type-checking` page
 
 Compares what a failed authoring-time check does to the build in
@@ -133,27 +222,49 @@ like the others.
 
 ## What's in this repo
 
+**Updated against the actual current tree** -- the table this replaces
+described an earlier, flatter layout (a single top-level `data.py`, a
+single `site.py` with "six pages," and a `PLAN.md`) that no longer
+matches what's checked in. The site has since grown into a real
+multi-package layout and eleven pages; the table below is what's
+actually on disk now.
+
 ```
-data.py               Frozen dataset -- bundle sizes, SO2025 survey
-                       numbers, feature comparison table. Single
-                       source of truth; site.py and
+content/              Frozen dataset AND per-page copy, split by
+                       concern instead of one data.py -- sources.py
+                       (citations), theme.py, type_checking.py, and
+                       one module per page's content (adoption.py,
+                       bundle_size.py, changelog.py, faq.py,
+                       features.py, getting_started.py, playground.py,
+                       routes.py). Single source of truth; pages/* and
                        generate_assets.py both import from here.
+pages/                 The actual ARKlight site: eleven pages (one
+                       module each -- home, adoption, architecture,
+                       bundle_size, changelog, faq, getting_started,
+                       methodology, playground, type_checking,
+                       verdict), all Python, using Table/Meter/Picture/
+                       Details and friends from the ARKlight component
+                       vocabulary.
+components/            Shared, hand-written presentational helpers
+                       reused across pages -- cards.py, layout.py,
+                       meters.py, tables.py.
+services/              compatibility.py (the alpha/main guard below),
+                       styles.py, theming.py.
+site.py                Thin entry point: wires pages/ and components/
+                       together into one Site().
 generate_assets.py    One-off matplotlib script. Not part of
                        ARKlight -- ARKlight never touches matplotlib
                        directly, it only ever sees the finished PNGs
                        this script drops into assets/.
-site.py               The actual ARKlight site: six pages, all
-                       Python, using Table/Meter/Picture/Details and
-                       friends from the ARKlight component vocabulary.
-PLAN.md                Design brief written before the build: the
-                       constraint that shapes everything (no live
-                       charting libraries -- see below), the dataset,
-                       page-by-page component mapping, and sources.
-arklight-vs-frontend.ark   Final build output -- a sealed ARK Bundle.
-                       Double-click/open it directly in a browser; it
-                       renders like a normal page even though the
-                       rest of the site's files are archived
-                       (encrypted) alongside it.
+docs/CONTAINER-WIDTH-BUG.md   The one standalone design/bug note that
+                       does exist in this checkout -- see it directly;
+                       there is currently no PLAN.md (see the note at
+                       the top of this README).
+ARK/arklight-vs-frontend.ark   Final build output -- a sealed ARK
+                       Bundle. Double-click/open it directly in a
+                       browser; it renders like a normal page even
+                       though the rest of the site's files are
+                       archived (encrypted) alongside it.
 ```
 
 ## Building it yourself
@@ -175,31 +286,35 @@ arklight build site.py -o ARK --verbose           # needs alpha ARKlight
 arklight pack ARK -o arklight-vs-frontend.ark     # optional, see below
 ```
 
-### Compatibility guard (what happens if you `pip install arklight`)
+### Compatibility check (what happens if you `pip install arklight`)
 
-`arklight` **is** published on PyPI (0.54.1 when re-checked), but it is
-the `main`-line release, and this site can't build against it: the
-wheel's own `arklight/api.py` has no `component(...)`, `Prop` or
-`ComponentState`, which `/playground` needs. So `pip install arklight`
-installs something that runs but can't build this site. The install
-path is cloning the `alpha` branch and running `pip install -e .`
-inside it (the repo now lives at `ARKlight-Ecosystem/ARKlight`; the
-old `Rae-ARK/ARKlight` URL redirects).
+**Updated -- this used to say `pip install arklight` can't build this
+site. That's no longer true, verified directly, not assumed.**
+`arklight` is published on PyPI at `0.70.2` as of this check, which is
+the current `main`-line release, and it **does** have `component(...)`,
+`Prop`, and `ComponentState` -- confirmed both by `hasattr` on a real
+import and by actually running `arklight build site.py -o ARK` to
+completion against a clean install. Either install path works today:
+
+```bash
+pip install arklight                              # current PyPI main-line -- works
+# or, for the extra seo-backend output (robots.txt, og-image.svg):
+git clone --branch alpha https://github.com/ARKlight-Ecosystem/ARKlight.git
+cd ARKlight && pip install -e . --config-settings=yes-i-agree-to-arklight-license=1
+```
 
 `site.py` opens with a small compatibility check
 (`services/compatibility.py`) that inspects whatever ARKlight *is*
-installed and fails fast with an explicit message if it's missing
-`component(...)`/`Prop`/`ComponentState`. (It originally checked
-`Site.style(...)` and the `Page(...)` head-metadata props, which were
-`alpha`-only at the time and have since reached `main`.) Verified
-directly, in clean environments:
+installed and now **prints what it found instead of gating the
+build** -- its original job (fail fast if `component`/`Prop`/
+`ComponentState` are missing) no longer has anything to catch, since
+both channels have them. Verified directly, in clean environments:
 
-- **`alpha` branch installed** -- `site.py` imports cleanly, no output
-  from the guard.
-- **`main` (or the PyPI wheel) installed** -- `site.py` exits
-  immediately with: `"This site (site.py) requires ARKlight's 'alpha'
-  branch..."` and the exact `pip install -e .` fix, instead of a raw
-  `AttributeError`/`ImportError`.
+- **`alpha` installed** -- prints version/channel plus a note that the
+  `seo` backend will add two extra output files.
+- **`main` (PyPI wheel) installed** -- prints version/channel and that
+  this is a supported path; build proceeds and completes normally,
+  where it used to `SystemExit` here.
 
 One more thing found while testing this: **`main`'s own `pip install
 -e .` refuses to build at all** until you accept its license terms --
@@ -423,7 +538,10 @@ into `assets/` and embedded with `Picture`/`Image`), and native
 zero-JS widgets ARKlight already has schema support for (`Meter`/
 `Progress`, used for the KPI strip). Both are deliberate -- the site
 itself demonstrates ARKlight's real ceiling rather than just
-describing it. Full reasoning in `PLAN.md` Section 1.
+describing it. Full reasoning was originally `PLAN.md` Section 1; that
+file isn't in this checkout (see the note at the top of this README),
+but the same constraint is restated directly on the site's own
+Methodology page (`content/sources.py`, `pages/methodology.py`).
 
 ## Notes from building this
 
@@ -433,10 +551,10 @@ rather than filing away:
 
 **What worked well:**
 - Staying in Python the entire time, start to finish -- the data
-  (`data.py`), the chart generation (`generate_assets.py`), and the
-  page structure (`site.py`) all share the same syntax and mental
-  model. No JSX context-switch, no `.vue` file sections, no bundler
-  config.
+  (`content/`), the chart generation (`generate_assets.py`), and the
+  page structure (`pages/`, wired together by `site.py`) all share the
+  same syntax and mental model. No JSX context-switch, no `.vue` file
+  sections, no bundler config.
 - ARKlight's validation is genuinely useful, not just strict. Nesting
   something invalid inside a text-only component fails the build with
   an exact node path, before any file is written -- rather than a
@@ -471,9 +589,15 @@ than this project's approach.
 
 ## Sources
 
-See [`PLAN.md`](./PLAN.md) Section 2d for the full list -- Stack
-Overflow Developer Survey 2025, State of JS 2025, js-framework-
-benchmark, and ARKlight's own repo docs. ARKlight's own bundle-size
+The full list -- Stack Overflow Developer Survey 2025, State of JS
+2025, js-framework-benchmark, and ARKlight's own repo docs -- used to
+live in `PLAN.md` Section 2d; that file isn't in this checkout (see the
+note at the top of this README). The citations themselves weren't
+lost, just moved: [`content/sources.py`](./content/sources.py)'s
+`SOURCES` list is the live version of the same section today, confirmed
+directly -- its own docstring still reads `"""PLAN.md Section 2d --
+Methodology page sources..."""`, a fossil of exactly the move this
+README is now catching up to. ARKlight's own bundle-size
 figures were measured directly during this build, not sourced from an
 article; the exact commands are documented on the site's own
 Methodology page.

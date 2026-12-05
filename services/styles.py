@@ -62,13 +62,24 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
     # base_stylesheet.py) -- this only layers the glass surface plus a
     # gentle hover lift on top, it never redeclares the structural
     # properties base .card already owns.
+    #
+    # allow_redefine=True, added when ARKlight started hard-failing
+    # on an undeclared name collision with its own base stylesheet
+    # instead of silently merging (confirmed directly: a clean build
+    # against current ARKlight -- both main v0.70.2 and the alpha
+    # line -- raises "site.style('card', ...) collides with a
+    # built-in utility class" without it). That's exactly the merge
+    # this comment already describes wanting, so this is the intended
+    # opt-in, not a workaround -- same property-by-property cascade
+    # behavior as before, just now something the compiler requires
+    # being explicit about.
     site.style("card", {
         **glass_surface,
         "transition": "transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease",
         ":hover:transform": "translateY(-2px)",
         ":hover:box-shadow": theme["glass_shadow_hover"],
         ":hover:background": "rgba(255, 255, 255, 0.68)",
-    })
+    }, allow_redefine=True)
 
     # `glass` -- same treatment for nodes that aren't `.card` (Details
     # panels on /faq and /verdict, which otherwise only get the base
@@ -88,6 +99,14 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
     # route. Only overrides border-bottom/adds new properties -- the
     # base .nav rule's `display: flex; flex-wrap: wrap; gap: ...` for
     # laying out the links themselves is untouched.
+    # Same collision and same fix as `.card` above -- `.nav` is also
+    # one of ARKlight's base-stylesheet utility classes (confirmed
+    # directly against arklight/backend/css/base_stylesheet.py's
+    # current contents), and this call only ever overrides
+    # border-bottom/adds new properties, never the base rule's
+    # `display: flex; flex-wrap: wrap; gap: ...` layout -- the same
+    # intentional partial-override this file's own comment already
+    # documents just above.
     site.style("nav", {
         "background": theme["glass_bg"],
         "backdrop-filter": theme["glass_blur"],
@@ -96,7 +115,7 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "border-radius": "16px",
         "padding": "0.85rem 1.25rem",
         "box-shadow": theme["glass_shadow"],
-    })
+    }, allow_redefine=True)
 
     # Fully rounded "pill" buttons -- opt-in via class_name="pill" (see
     # /playground's Buttons) rather than a sitewide button restyle,

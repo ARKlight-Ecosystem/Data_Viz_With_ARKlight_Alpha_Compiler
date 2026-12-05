@@ -22,9 +22,11 @@ set -uo pipefail
 echo "==> Checking ARKlight installation"
 if ! python3 -c "import arklight" 2>/dev/null; then
     echo "ERROR: arklight is not importable in this Python environment."
-    echo "This project requires ARKlight's 'alpha' branch:"
+    echo "Either works now (verified directly, see services/compatibility.py):"
+    echo "    pip install arklight          # current PyPI main-line release"
+    echo "  or, for the extra seo backend (robots.txt, og-image.svg):"
     echo "    git clone --branch alpha https://github.com/ARKlight-Ecosystem/ARKlight.git"
-    echo "    cd ARKlight && pip install -e ."
+    echo "    cd ARKlight && pip install -e . --config-settings=yes-i-agree-to-arklight-license=1"
     exit 1
 fi
 
@@ -54,10 +56,10 @@ fi
 
 echo "==> Building site (site.py -> ARK/)"
 rm -rf ARK
-# site.py itself raises a clear SystemExit if ARKlight isn't the alpha
-# branch (see services/compatibility.py's check_arklight_compatibility,
-# called at the top of site.py) -- that message, not this script's, is
-# the one you want to read if this fails.
+# site.py itself prints an informational compatibility line (see
+# services/compatibility.py's check_arklight_compatibility, called at
+# the top of site.py) -- it no longer blocks the build, since both
+# 'main' and 'alpha' are verified-working installs now.
 if ! arklight build site.py -o ARK --no-open --verbose; then
     echo "ERROR: arklight build failed -- see message above."
     exit 1
