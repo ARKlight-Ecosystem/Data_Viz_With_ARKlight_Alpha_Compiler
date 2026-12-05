@@ -13,6 +13,21 @@ def verdict(theme: dict[str, str]):
             "competing for the same job. One question below decides "
             "which category actually applies to you.",
         ),
+        Text(
+            "This isn't a fringe position in 2026: 'not every project "
+            "needs a full SPA architecture' is the exact argument "
+            "behind this year's real Python+HTMX discourse (HTMX "
+            "itself: widely described as the most admired frontend "
+            "tool of the last two years, used by roughly 3% of "
+            "developers -- high satisfaction in a small niche, not "
+            "broad adoption). ARKlight's actual niche is narrower "
+            "still than HTMX's: HTMX ships a server-rendered app with "
+            "a live backend behind it; ARKlight's output is fully "
+            "static, with no server at all once it's built. Worth "
+            "knowing which of the two problems you actually have "
+            "before reading either as a React substitute.",
+            class_name="muted",
+        ),
         Details(
             Summary("Do you need client-side interactivity beyond clicks toggling things?"),
             Text(

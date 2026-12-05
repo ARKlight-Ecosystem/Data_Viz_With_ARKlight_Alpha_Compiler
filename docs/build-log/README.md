@@ -28,6 +28,16 @@ current state.
   "no app to open this" problem it was built to solve. This whole
   pipeline was removed when `build.sh` was removed; kept here for
   context, not because it still runs.
+- [`PROJECT-CONFIG-VS-JS-ECOSYSTEM.md`](./PROJECT-CONFIG-VS-JS-ECOSYSTEM.md)
+  -- whether ARKlight has a `next.config.js`-style single project
+  config file, checked against the loader's own source: why
+  `arklight.config.py` is real but can't double as this project's
+  `site_config.py`, and what ARKlight would need to close that gap.
+- [`CONTENT-FRESHNESS-CHECK.md`](./CONTENT-FRESHNESS-CHECK.md) -- a
+  live web-verification pass on `content/adoption.py`'s survey figures
+  and `/verdict`'s framing: what still checks out, what's since been
+  partially superseded (a 2026 Stack Overflow survey), and one
+  clarifying addition to `/verdict` itself.
 
 Nothing in this directory is required reading to build or deploy the
 site -- it's background for anyone curious how a specific decision was

@@ -1,7 +1,14 @@
 """Sources for the Methodology page, and the facts about the build and the license gate."""
 
 SOURCES = [
-    "Stack Overflow Developer Survey 2025 (~49,000 respondents) -- popularity, desire and admiration figures.",
+    "Stack Overflow Developer Survey 2025 (~49,000 respondents) -- popularity, desire and admiration figures. "
+    "Verified against the published 2025 results directly, byte-for-byte on every figure this site uses. A "
+    "2026 edition now exists (survey.stackoverflow.co/2026, partial results as of this check, ~10,300 "
+    "respondents on the technology chapter) but restructures 'web frameworks and technologies' into one "
+    "combined frontend+backend list (React/Vue/Angular alongside Node.js/FastAPI/ASP.NET Core) rather than "
+    "2025's separate frontend-only Popularity/Desired/Admired breakdown this site's adoption chart depends "
+    "on -- not a like-for-like replacement yet, so SO2025 stays the source until a comparable 2026 breakdown "
+    "is confirmed. See docs/build-log/CONTENT-FRESHNESS-CHECK.md.",
     "State of JS 2025 (2025.stateofjs.com) -- satisfaction and retention framing.",
     "js-framework-benchmark (Stefan Krause) and independent 2026 bundle-size roundups -- React, Vue, Svelte and Angular gzip figures, given as ranges because sources vary.",
     "ARKlight's own repositories (README.md, CHANGELOG.md, PROGRESS.md and docs/Foundational/) -- all architecture and feature claims.",

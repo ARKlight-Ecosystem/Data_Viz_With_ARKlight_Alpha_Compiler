@@ -25,7 +25,9 @@ sections are warned about, never read) and invite a future
 that file at the repo root) to collide with it. This file is a
 perfectly ordinary, directly-`import`-able Python module instead, the
 same way the `production` scaffold's own `content/site_content.py`
-is.
+is. Full writeup, including why `arklight.config.py`'s own loader
+can't be made to serve both jobs, in
+`docs/build-log/PROJECT-CONFIG-VS-JS-ECOSYSTEM.md`.
 
 What deliberately stays OUT of here: content/theme.py's THEME/
 LIGHT_THEME (a design-token dict, already its own documented single
