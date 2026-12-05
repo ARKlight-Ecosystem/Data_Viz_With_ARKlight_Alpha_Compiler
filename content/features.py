@@ -1,15 +1,15 @@
-"""PLAN.md Section 2c -- feature / architecture comparison table."""
+"""Feature / architecture comparison table, shown on /architecture."""
 
 FEATURES = [
     # (axis, react, vue, svelte, angular, arklight)
     ("Output model", "Runtime + virtual DOM", "Runtime + reactive proxies", "Compiles away, vanilla JS", "Runtime + signals/zone.js", "Compiles to static HTML; JS optional & closed-vocabulary"),
     ("Authoring language", "JS/JSX", "JS/Vue SFC", "JS/Svelte SFC", "TypeScript", "Python"),
     ("Client-side state", "Full (hooks)", "Full (reactivity)", "Full (runes)", "Full (RxJS/signals)", "Closed State/Bind/Action registry"),
-    ("Arbitrary custom JS", "Yes", "Yes", "Yes", "Yes", "No -- permanent non-goal"),
-    ("Build toolchain", "Bundler required", "Bundler required", "Compiler required", "CLI/AOT required", "None -- pip install + one CLI"),
+    ("Arbitrary custom JS", "Yes", "Yes", "Yes", "Yes", "Not in the core -- one gated escape hatch (script-extension)"),
+    ("Build toolchain", "Bundler required", "Bundler required", "Compiler required", "CLI/AOT required", "None -- pip install arklight, one CLI"),
     ("SSR / meta-framework", "Next.js", "Nuxt", "SvelteKit", "Angular Universal", "N/A -- output already static"),
-    ("Responsive styling", "@media, full CSS", "@media, full CSS", "@media, full CSS", "@media, full CSS", "Intrinsic layout only, no @media yet"),
-    ("Ecosystem size", "Largest", "Large", "Small, growing", "Large (enterprise)", "New -- one package"),
+    ("Responsive styling", "@media, full CSS", "@media, full CSS", "@media, full CSS", "@media, full CSS", "Intrinsic layout by default; @media is opt-in and gated as experimental"),
+    ("Ecosystem size", "Largest", "Large", "Small, growing", "Large (enterprise)", "Young -- one compiler, one maintainer"),
     ("Single-file distribution", "No", "No", "No", "No", "Yes -- sealed .ark bundle"),
 ]
 

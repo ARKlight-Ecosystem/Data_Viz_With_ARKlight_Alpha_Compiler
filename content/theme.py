@@ -1,55 +1,53 @@
 """
-Phase 2, Stage 6 re-theme values (PLAN.md Section 7), extended in the
-re-skin pass with a frosted-glass ("Mica"/"Acrylic"-style, Windows
-11-adjacent) palette layered on top of the original warm re-theme --
-not a replacement of it.
+Design tokens for the whole site -- pure data, no behavior.
 
-ARKlight's default --ark-accent (#4f46e5) is an indigo -- squarely in
-the "blue-dominant default tech palette" current landing-page trend
-coverage flags as generic. Picked a warm rust/terracotta instead --
-distinct from every framework's own brand color in the adoption pie
-chart (React cyan, Vue green, Angular red, Svelte orange-red) so it
-doesn't visually blend into "just another framework color", and
-distinct from ARKlight's own default indigo so the re-theme is
-actually visible.
+The look is "paper and ink with a rust accent": a warm off-white page,
+near-black ink, one saturated accent (rust, deliberately not the
+indigo ARKlight ships by default and not any framework's brand color
+in the adoption chart), and soft frosted surfaces for cards and the
+nav so the page gradient shows through.
 
-Glass surfaces need something with visible variation *behind* them to
-actually read as translucent -- a flat single-color background makes
-`backdrop-filter: blur(...)` indistinguishable from an opaque panel.
-`bg_gradient` supplies that (soft warm-toned radial blooms, kept in
-the same rust/cream family as the rest of the palette so the glass
-tint stays coherent instead of introducing an unrelated hue). `bg`
-stays a plain solid color -- it's still what flows through
-Site(bg=...) into the `--ark-bg` custom property, which is typed
-`<color>` at the CSS `@property` level (see
-arklight/backend/css/design_tokens.py's `ROOT_VAR_SYNTAX`) and would
-silently reject a gradient value rather than render it. See
-services/theming.py for exactly where `bg` vs. `bg_gradient` each
-get used and why that split is load-bearing, not cosmetic.
-
-Pure data -- how this gets turned into an actual style dict / CSS
-custom properties lives in services/theming.py and services/styles.py,
-not here.
+How these values reach the page is in services/styles.py, which turns
+them into `Site(...)` options and `site.style_selector(...)` rules.
+Nothing here is read by ARKlight itself.
 """
 
 THEME = {
-    "accent": "#b8480f",       # warm rust/terracotta, not blue/indigo
-    "accent_hover": "#8f3709",
-    "bg": "#f3ece0",           # solid fallback -- flows into --ark-bg (typed <color>)
-    "bg_gradient": (
-        "radial-gradient(1100px circle at 12% -10%, #ffe3c2 0%, transparent 55%), "
-        "radial-gradient(900px circle at 92% 5%, #ffd9e0 0%, transparent 55%), "
-        "radial-gradient(1100px circle at 50% 115%, #dcf1e6 0%, transparent 60%), "
-        "linear-gradient(160deg, #faf6f0 0%, #f3ece0 100%)"
+    # -- Site(...) options: ARKlight takes these directly ---------------
+    "bg": "#f6f0e6",  # solid page color; --ark-bg is typed <color>, so no gradients here
+    "font": (
+        'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, '
+        '"Helvetica Neue", Arial, sans-serif'
     ),
-    "border": "rgba(184, 114, 61, 0.22)",   # warm-neutral, now translucent to match glass
-    # Frosted-glass ("Mica"/"Acrylic"-style) surface tokens -- read by
-    # services/styles.py, not by ARKlight's --ark-* custom properties
-    # directly, since backdrop-filter/box-shadow have no dedicated
-    # sitewide slot the way accent/border/bg do.
-    "glass_bg": "rgba(255, 255, 255, 0.55)",
-    "glass_border": "rgba(255, 255, 255, 0.65)",
-    "glass_blur": "blur(20px) saturate(180%)",
-    "glass_shadow": "0 8px 32px rgba(120, 72, 30, 0.10)",
-    "glass_shadow_hover": "0 14px 40px rgba(120, 72, 30, 0.16)",
+    "mono": 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
+    "max_width": "min(100% - 2rem, 70rem)",
+    # -- --ark-* custom properties (set on :root) -----------------------
+    "ink": "#1c1611",
+    "muted": "#6a5d50",
+    "accent": "#b8480f",
+    "accent_hover": "#8f3709",
+    "border": "rgba(74, 48, 24, 0.16)",
+    # -- page backdrop: warm blooms over the solid color above ----------
+    "bg_gradient": (
+        "radial-gradient(1000px circle at 8% -8%, #ffe2c0 0%, transparent 55%), "
+        "radial-gradient(900px circle at 96% 2%, #ffd6dc 0%, transparent 52%), "
+        "radial-gradient(1000px circle at 50% 112%, #d8efe2 0%, transparent 58%), "
+        "linear-gradient(165deg, #fbf7f1 0%, #f6f0e6 100%)"
+    ),
+    # -- frosted surfaces ------------------------------------------------
+    "glass_bg": "rgba(255, 255, 255, 0.60)",
+    "glass_bg_hover": "rgba(255, 255, 255, 0.78)",
+    "glass_border": "rgba(255, 255, 255, 0.70)",
+    "glass_blur": "blur(18px) saturate(170%)",
+    "glass_shadow": "0 1px 2px rgba(90, 52, 20, 0.06), 0 10px 30px rgba(90, 52, 20, 0.08)",
+    "glass_shadow_hover": "0 2px 4px rgba(90, 52, 20, 0.08), 0 18px 40px rgba(90, 52, 20, 0.14)",
+    # -- accents derived from the main one -------------------------------
+    "accent_soft": "rgba(184, 72, 15, 0.10)",
+    "accent_line": "rgba(184, 72, 15, 0.35)",
+    # -- code blocks -----------------------------------------------------
+    "code_bg": "#221b15",
+    "code_fg": "#f4e9db",
+    # -- status colors (changelog) --------------------------------------
+    "ok": "#3f6212",
+    "warn": "#9a3412",
 }

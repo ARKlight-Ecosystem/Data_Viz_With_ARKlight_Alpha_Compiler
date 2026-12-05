@@ -159,7 +159,7 @@ def type_checking(theme: dict[str, str]):
                 "grows from 1 at release 1.0 to 9 at release 5.6, with strict "
                 "itself added at 2.3 and switched on by default in 6.0"
             ),
-            style={"max-width": "100%", "height": "auto"},
+            class_name="chart",
         ),
         _strict_family_table(),
         Heading("What ARKlight's Validation stage checks", level=2),

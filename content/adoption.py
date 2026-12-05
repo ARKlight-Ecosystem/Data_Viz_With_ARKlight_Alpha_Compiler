@@ -1,4 +1,4 @@
-"""PLAN.md Section 2b -- Stack Overflow Developer Survey 2025 (~49,000 respondents), percent."""
+"""Stack Overflow Developer Survey 2025 (~49,000 respondents), percent."""
 
 SO2025 = [
     # (name, popularity, desired, admired)

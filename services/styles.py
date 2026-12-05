@@ -1,200 +1,297 @@
 """
-Registers every custom Site.style(...) class this project defines.
-Kept as its own service (not inline literal dicts in site.py) so the
-class *definitions* are data-driven from content.theme, and site.py
-itself only has to make one call, not carry ~30 lines of style dicts
-inline. Has to be a function taking `site` as an argument (not a
-module-level side effect) because Site.style() is an instance method
--- the Site() instance only exists once site.py constructs it, in the
-composition root.
+Registers every piece of CSS this site adds on top of ARKlight's
+default stylesheet.
 
-Re-skin pass: added the frosted-glass ("Mica"/"Acrylic"-style)
-surfaces -- `card`, `hero`, `nav`, `glass`, `pill` below. `theme` is
-now actually read (previously `del theme`'d -- see the old comment
-this replaced) because `background`/`backdrop-filter`/`box-shadow`
-have no sitewide `--ark-*` slot the way accent/border/bg do; they're
-only reachable through Site.style()'s per-class `{property: value}`
-dicts, so the glass tokens in content.theme have to flow through here
-by value, not by CSS variable reference. Confirmed directly against
-arklight/backend/css/custom_styles.py that a rules dict may mix plain
-properties with ":<pseudo>:<property>" keys (":hover:...", etc., one
-of `arklight.api.ALLOWED_PSEUDO_CLASSES`) in the same site.style(...)
-call -- that's what the hover-lift rules on `card`/`pill` below use,
-not a separate call or raw CSS.
+Two mechanisms, both part of ARKlight's public authoring API:
 
-Every glass class below only *adds* background/backdrop-filter/
-box-shadow/border -- it deliberately leaves border-radius, padding,
-and margin undeclared wherever a base ARKlight rule already sets them
-(`.card`, `<details>`), since a same-specificity custom class rule
-overrides the cascade property-by-property, not block-by-block; only
-`hero`, which has no base-stylesheet equivalent at all, needs a
-complete rule set of its own.
+* `site.style(name, rules)` -- a named `.class` this site's components
+  opt into with `class_name="..."`. A key of the form
+  `":<pseudo>:<property>"` becomes a pseudo-class rule (hover, focus...).
+* `site.style_selector(selector, rules)` -- structural selectors: bare
+  tags (`body`, `table`), `:root` custom properties, descendant and
+  `:nth-child` selectors, and `&`-nested states.
+
+Selectors that collide with one of ARKlight's built-in utility classes
+(`.card`, `.nav`) pass `allow_redefine=True`: the intent is to layer
+this site's look over the built-in rule property by property.
 """
 
 from __future__ import annotations
 
 
 def register_site_styles(site, theme: dict[str, str]) -> None:
-    # The custom classes below read var(--ark-accent) instead of a
-    # hardcoded hex, so they automatically follow whatever
-    # --ark-accent is in scope -- including the theme override applied
-    # in page_shell() -- rather than needing their own separate
-    # re-theme.
+    t = theme
 
-    # ---- Frosted-glass surface, shared by every glass-y class below.
-    # A single source of truth for the four properties that make a
-    # panel read as "glass" (translucent fill, blurred/saturated
-    # backdrop, a hairline light border, a soft diffuse shadow instead
-    # of a hard drop shadow) -- kept as one dict merged into each
-    # class's own rules rather than four repeated site.style(...)
-    # calls, so a palette tweak in content.theme only has to flow
-    # through one place here.
-    glass_surface = {
-        "background": theme["glass_bg"],
-        "backdrop-filter": theme["glass_blur"],
-        "-webkit-backdrop-filter": theme["glass_blur"],  # Safari has no unprefixed support yet
-        "border": f"1px solid {theme['glass_border']}",
-        "box-shadow": theme["glass_shadow"],
+    glass = {
+        "background": t["glass_bg"],
+        "backdrop-filter": t["glass_blur"],
+        "-webkit-backdrop-filter": t["glass_blur"],
+        "border": f"1px solid {t['glass_border']}",
+        "box-shadow": t["glass_shadow"],
     }
 
-    # `.card` already gets border/border-radius/padding/margin from
-    # ARKlight's base stylesheet (arklight/backend/css/
-    # base_stylesheet.py) -- this only layers the glass surface plus a
-    # gentle hover lift on top, it never redeclares the structural
-    # properties base .card already owns.
-    #
-    # allow_redefine=True, added when ARKlight started hard-failing
-    # on an undeclared name collision with its own base stylesheet
-    # instead of silently merging (confirmed directly: a clean build
-    # against current ARKlight -- both main v0.70.2 and the alpha
-    # line -- raises "site.style('card', ...) collides with a
-    # built-in utility class" without it). That's exactly the merge
-    # this comment already describes wanting, so this is the intended
-    # opt-in, not a workaround -- same property-by-property cascade
-    # behavior as before, just now something the compiler requires
-    # being explicit about.
+    # ---- Page foundation ------------------------------------------------
+    site.style_selector(":root", {
+        "--ark-text": t["ink"],
+        "--ark-muted": t["muted"],
+        "--ark-accent": t["accent"],
+        "--ark-accent-hover": t["accent_hover"],
+        "--ark-border": t["border"],
+        "--ark-code-bg": t["accent_soft"],
+        "--ark-mono": t["mono"],
+    })
+    site.style_selector("html", {"scroll-behavior": "smooth"})
+    site.style_selector("body", {
+        "background": t["bg_gradient"],
+        "background-attachment": "fixed",
+        "padding-top": "1rem",
+        "font-size": "1.02rem",
+        "-webkit-font-smoothing": "antialiased",
+    })
+    site.style_selector("::selection", {"background": t["accent_line"]})
+    site.style_selector("h1, h2, h3", {"letter-spacing": "-0.025em"})
+    site.style_selector("h2", {
+        "font-size": "1.6rem",
+        "margin-top": "2.4em",
+    })
+    site.style_selector("a:focus-visible, button:focus-visible, summary:focus-visible", {
+        "outline": f"2px solid {t['accent']}",
+        "outline-offset": "3px",
+        "border-radius": "6px",
+    })
+
+    # ---- Header, nav, brand ---------------------------------------------
+    site.style("site-header", {
+        "position": "sticky",
+        "top": "0.75rem",
+        "z-index": "20",
+        "margin-bottom": "1.75rem",
+    })
+    site.style("nav", {
+        **glass,
+        "display": "flex",
+        "flex-wrap": "nowrap",
+        "overflow-x": "auto",
+        "gap": "0.15rem",
+        "padding": "0.4rem",
+        "margin": "0",
+        "width": "100%",
+        "border-radius": "999px",
+        "scrollbar-width": "none",
+    }, allow_redefine=True)
+    site.style_selector(".nav a", {
+        "white-space": "nowrap",
+        "font-size": "0.92rem",
+        "font-weight": "600",
+        "padding": "0.45rem 0.85rem",
+        "border-radius": "999px",
+        "color": t["ink"],
+        "transition": "background 0.15s ease, color 0.15s ease",
+        "&:hover": {"background": t["accent_soft"], "text-decoration": "none"},
+        "&.is-active": {"background": t["accent"], "color": "#ffffff"},
+    }, allow_redefine=True)
+
+    # ---- Surfaces -------------------------------------------------------
     site.style("card", {
-        **glass_surface,
+        **glass,
+        "border-radius": "16px",
+        "padding": "1.25rem 1.4rem",
+        "margin": "0",
         "transition": "transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease",
         ":hover:transform": "translateY(-2px)",
-        ":hover:box-shadow": theme["glass_shadow_hover"],
-        ":hover:background": "rgba(255, 255, 255, 0.68)",
+        ":hover:box-shadow": t["glass_shadow_hover"],
+        ":hover:background": t["glass_bg_hover"],
+        ":hover:text-decoration": "none",
     }, allow_redefine=True)
-
-    # `glass` -- same treatment for nodes that aren't `.card` (Details
-    # panels on /faq and /verdict, which otherwise only get the base
-    # <details> tag rule's plain border). Slightly smaller radius than
-    # `.card`'s 12px would look identical, so this stays intentionally
-    # close rather than identical.
-    site.style("glass", {
-        **glass_surface,
-        "border-radius": "14px",
+    site.style_selector("a.card", {
+        "display": "block",
+        "font-weight": "600",
+        "color": t["ink"],
+        "&:hover": {"color": t["accent"]},
     })
-
-    # The nav bar itself, restyled as a frosted bar instead of a flat
-    # bottom-border rule -- the one place on every page a Windows
-    # 11-style "Mica" surface reads clearly, since it's the one
-    # element guaranteed to sit over the busiest part of the page
-    # background (services/theming.py's gradient repaint) on every
-    # route. Only overrides border-bottom/adds new properties -- the
-    # base .nav rule's `display: flex; flex-wrap: wrap; gap: ...` for
-    # laying out the links themselves is untouched.
-    # Same collision and same fix as `.card` above -- `.nav` is also
-    # one of ARKlight's base-stylesheet utility classes (confirmed
-    # directly against arklight/backend/css/base_stylesheet.py's
-    # current contents), and this call only ever overrides
-    # border-bottom/adds new properties, never the base rule's
-    # `display: flex; flex-wrap: wrap; gap: ...` layout -- the same
-    # intentional partial-override this file's own comment already
-    # documents just above.
-    site.style("nav", {
-        "background": theme["glass_bg"],
-        "backdrop-filter": theme["glass_blur"],
-        "-webkit-backdrop-filter": theme["glass_blur"],
-        "border-bottom": "none",
-        "border-radius": "16px",
-        "padding": "0.85rem 1.25rem",
-        "box-shadow": theme["glass_shadow"],
-    }, allow_redefine=True)
-
-    # Fully rounded "pill" buttons -- opt-in via class_name="pill" (see
-    # /playground's Buttons) rather than a sitewide button restyle,
-    # since site.style(...) only ever emits `.name { ... }` class
-    # rules (confirmed against arklight/backend/css/custom_styles.py),
-    # never a bare `button { ... }` tag-selector override -- there is
-    # no sitewide way to restyle every <button> short of an ARKlight
-    # base-stylesheet change, which is out of scope for a site-level
-    # re-skin.
-    site.style("pill", {
-        "border-radius": "999px",
-    })
-
-    site.style("hero", {
-        **glass_surface,
-        "border-radius": "20px",
-        "padding": "2.5rem 2rem",
-        "margin-bottom": "1.5rem",
-    })
-    site.style("kpi-value", {
-        "font-size": "2rem",
-        "font-weight": "700",
-        "color": "var(--ark-accent)",
-    })
-    site.style("source-note", {
-        "font-size": "0.85rem",
-        "color": "#666",
-    })
-    site.style("nav-brand", {
-        "font-weight": "700",
-        "color": "var(--ark-accent)",
-        "letter-spacing": "-0.02em",
-    })
-
-    # Bento-grid "hero" card -- a .grid child that spans two tracks
-    # instead of one (PLAN.md Section 7/10). Shared by Home,
-    # Architecture, and (Stage 8) /playground's card grid.
     site.style("bento-hero", {
         "grid-column": "span 2",
+        "background": f"linear-gradient(135deg, {t['accent_soft']}, {t['glass_bg']})",
+        "border-color": t["accent_line"],
+    })
+    site.style("glass", {
+        **glass,
+        "border-radius": "14px",
+        "padding": "0.9rem 1.15rem",
+        "margin": "0.75rem 0",
+    })
+    site.style_selector("details.glass[open]", {"background": t["glass_bg_hover"]})
+    site.style_selector("summary", {"font-size": "1.02rem"})
+    site.style("hero", {
+        **glass,
+        "border-radius": "24px",
+        "padding": "clamp(1.75rem, 5vw, 3.25rem) clamp(1.25rem, 4vw, 3rem)",
+        "margin-bottom": "1.5rem",
+        "background": (
+            f"radial-gradient(700px circle at 100% 0%, {t['accent_soft']} 0%, transparent 60%), "
+            f"{t['glass_bg']}"
+        ),
+    })
+    site.style("eyebrow", {
+        "display": "inline-block",
+        "font-size": "0.78rem",
+        "font-weight": "700",
+        "letter-spacing": "0.12em",
+        "text-transform": "uppercase",
+        "color": t["accent"],
+        "background": t["accent_soft"],
+        "padding": "0.3rem 0.7rem",
+        "border-radius": "999px",
+        "margin-bottom": "1rem",
+    })
+    site.style("hero-title", {
+        "font-size": "clamp(2rem, 5.2vw, 3.4rem)",
+        "line-height": "1.08",
+        "letter-spacing": "-0.035em",
+        "margin": "0 0 1rem",
+        "max-width": "20ch",
+    })
+    site.style("lead", {
+        "font-size": "clamp(1.05rem, 2vw, 1.22rem)",
+        "color": t["muted"],
+        "max-width": "62ch",
+        "margin-bottom": "1.5rem",
+    })
+    site.style("cta", {
+        "display": "inline-block",
+        "background": t["accent"],
+        "color": "#ffffff",
+        "font-weight": "600",
+        "padding": "0.7rem 1.3rem",
+        "border-radius": "999px",
+        "box-shadow": "0 6px 18px rgba(184, 72, 15, 0.28)",
+        "transition": "transform 0.15s ease, background 0.15s ease",
+        ":hover:background": t["accent_hover"],
+        ":hover:color": "#ffffff",
+        ":hover:transform": "translateY(-1px)",
+        ":hover:text-decoration": "none",
+    })
+    site.style("cta-ghost", {
+        "display": "inline-block",
+        "font-weight": "600",
+        "padding": "0.7rem 1.3rem",
+        "border-radius": "999px",
+        "border": f"1px solid {t['accent_line']}",
+        "color": t["accent"],
+        ":hover:background": t["accent_soft"],
+        ":hover:text-decoration": "none",
+    })
+    site.style("kpi-value", {
+        "font-size": "2.4rem",
+        "font-weight": "800",
+        "letter-spacing": "-0.04em",
+        "line-height": "1",
+        "margin": "0.2rem 0 0.5rem",
+        "color": t["accent"],
+    })
+    site.style("pill", {"border-radius": "999px"})
+    site.style("source-note", {"font-size": "0.85rem", "color": t["muted"]})
+
+    # ---- Tables -----------------------------------------------------------
+    site.style("table-wrap", {
+        **glass,
+        "border-radius": "16px",
+        "overflow-x": "auto",
+        "margin": "1rem 0",
+    })
+    site.style_selector("table", {
+        "width": "100%",
+        "border-collapse": "collapse",
+        "font-size": "0.95rem",
+    })
+    site.style_selector("th", {
+        "text-align": "left",
+        "font-size": "0.76rem",
+        "letter-spacing": "0.08em",
+        "text-transform": "uppercase",
+        "color": t["muted"],
+        "padding": "0.85rem 1rem",
+        "border-bottom": f"1px solid {t['border']}",
+        "white-space": "nowrap",
+    })
+    site.style_selector("td", {
+        "padding": "0.75rem 1rem",
+        "vertical-align": "top",
+        "border-bottom": f"1px solid {t['border']}",
+    })
+    site.style_selector("tbody tr:last-child td", {"border-bottom": "none"})
+    site.style_selector("tbody tr:hover", {"background": t["accent_soft"]})
+
+    # ---- Code -------------------------------------------------------------
+    site.style_selector("pre", {
+        "background": t["code_bg"],
+        "color": t["code_fg"],
+        "border-radius": "12px",
+        "padding": "1rem 1.15rem",
+        "overflow-x": "auto",
+        "font-size": "0.88rem",
+        "line-height": "1.55",
+        "box-shadow": "inset 0 0 0 1px rgba(255, 255, 255, 0.06)",
+    })
+    site.style_selector("pre code", {
+        "background": "none",
+        "color": "inherit",
+        "padding": "0",
+        "font-family": t["mono"],
+    })
+    site.style_selector("code", {"font-family": t["mono"], "font-size": "0.9em"})
+
+    # ---- Charts and figures -------------------------------------------------
+    site.style("chart", {
+        "max-width": "100%",
+        "height": "auto",
+        "border-radius": "16px",
+        "box-shadow": t["glass_shadow"],
+        "background": "#ffffff",
+    })
+    site.style_selector("meter", {"width": "100%", "height": "0.8rem", "accent-color": t["accent"]})
+
+    # ---- Footer -------------------------------------------------------------
+    site.style("site-footer", {
+        "margin-top": "3.5rem",
+        "padding-top": "1.5rem",
+        "border-top": f"1px solid {t['border']}",
+        "display": "flex",
+        "flex-wrap": "wrap",
+        "align-items": "center",
+        "justify-content": "space-between",
+        "gap": "1rem 2rem",
+    })
+    site.style("footer-links", {
+        "display": "flex",
+        "flex-wrap": "wrap",
+        "gap": "0.4rem 1.25rem",
+        "font-size": "0.9rem",
+    })
+    site.style("badge", {"height": "48px", "width": "auto", "border-radius": "0", "display": "block"})
+    site.style("badge-box", {"position": "relative", "display": "inline-block", "line-height": "0"})
+    site.style_selector(".badge-box a", {
+        "position": "absolute",
+        "top": "0",
+        "left": "0",
+        "right": "0",
+        "bottom": "0",
+        "font-size": "0",
     })
 
-    # /changelog status badges.
-    site.style("status-done", {
-        "color": "#3f6212",
-        "font-weight": "600",
-    })
-    site.style("status-planned", {
-        "color": "var(--ark-muted)",
-    })
-    site.style("status-in-progress", {
-        "color": "var(--ark-accent)",
-        "font-weight": "600",
-    })
+    # ---- Changelog status ---------------------------------------------------
+    site.style("status-done", {"color": t["ok"], "font-weight": "600"})
+    site.style("status-planned", {"color": t["muted"]})
+    site.style("status-in-progress", {"color": t["warn"], "font-weight": "600"})
 
-    # Phase 2, Stage 8: /playground's per-card detail panel. No
-    # inline <style>/@media/CSS transition escape hatch needed --
-    # transition is just another property style={} already passes
-    # through untouched, same mechanism as every other inline style on
-    # this site, applied here via Site.style() instead since both
-    # states (collapsed/expanded) need to share one base rule.
-    #
-    # Naming note, confirmed by reading arklight/backend/css/render.py
-    # (_render_custom_styles): Site.style() classes are emitted
-    # `sorted(custom_styles)` by name, NOT registration order -- so
-    # with equal selector specificity, whichever name sorts *later*
-    # wins the cascade when both classes are applied to the same
-    # element at once. "playground-panel" < "playground-panel-open"
-    # alphabetically (shorter prefix sorts first), which is exactly
-    # the order needed: the base (collapsed) rule first, the
-    # bind_class-toggled override second, so the override actually
-    # overrides instead of being silently shadowed. Verified directly
-    # against the generated ARK/styles.css, not assumed.
+    # ---- /playground detail panel --------------------------------------------
+    # Site.style() classes are emitted sorted by name, so "playground-panel"
+    # (collapsed) is written before "playground-panel-open" and the latter
+    # wins when both classes are on the element.
     site.style("playground-panel", {
         "max-height": "0",
         "overflow": "hidden",
         "opacity": "0",
         "transition": "max-height 0.25s ease, opacity 0.2s ease",
     })
-    site.style("playground-panel-open", {
-        "max-height": "400px",
-        "opacity": "1",
-    })
+    site.style("playground-panel-open", {"max-height": "400px", "opacity": "1"})

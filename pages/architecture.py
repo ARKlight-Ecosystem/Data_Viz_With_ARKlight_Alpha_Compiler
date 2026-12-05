@@ -59,7 +59,7 @@ def architecture(theme: dict[str, str]):
         Image(
             src="assets/pipeline-diagram.png",
             alt="Diagram of ARKlight's compiler pipeline from Python source to static files",
-            style={"max-width": "100%", "height": "auto"},
+            class_name="chart",
         ),
         title="How Each Tool Actually Works",
         description="Architectural comparison: virtual DOM, compile-away, and static-compiler models.",

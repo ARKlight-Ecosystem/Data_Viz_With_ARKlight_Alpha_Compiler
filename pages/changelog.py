@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from components.layout import page_shell
 from components.tables import data_table
-from content.changelog import CHANGELOG_MILESTONES
+from content.changelog import CHANGELOG_MILESTONES, CHANGELOG_VERIFIED_AT
 
 # Page-local presentation mapping (not a service -- used only here,
 # nothing cross-cutting about it).
@@ -29,20 +29,20 @@ def changelog(theme: dict[str, str]):
     return page_shell(
         Heading("Changelog"),
         Text(
-            f"ARKlight's own milestone roadmap ({done_count} of "
-            f"{len(CHANGELOG_MILESTONES)} shipped as of when this table was last verified), "
-            "surfaced here as a real Table instead of linking off to "
-            "GitHub. Source: ARKlight's docs/ARCHITECTURE.md.",
+            f"ARKlight's milestone roadmap, as of version {CHANGELOG_VERIFIED_AT}: "
+            f"{done_count} of {len(CHANGELOG_MILESTONES)} rows shipped. "
+            "Condensed from docs/Foundational/ARCHITECTURE.md in the "
+            "ARKlight-Alpha repository, which stays the canonical copy.",
+            class_name="lead",
         ),
         data_table(["Version", "What", "Status"], rows),
         Text(
-            "This site itself is built with alpha v0.066. The table above "
-            "was last verified against source at v0.043 and has not been "
-            "re-derived since -- ARKlight's docs/Foundational/"
-            "ARCHITECTURE.md has the current one.",
+            "ARKlight is pre-1.0. Rows marked IN PROGRESS or PLANNED are "
+            "intentions, not promises, and the compiler's own warnings "
+            "say so at build time.",
             class_name="muted",
         ),
         title="Changelog",
-        description="ARKlight's full milestone history, shipped and planned.",
+        description="ARKlight's milestone history, shipped and planned, as of 0.70.6.",
         theme=theme,
     )

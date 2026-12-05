@@ -1,15 +1,13 @@
 """
-Generates the chart assets referenced by pages/bundle_size.py,
-pages/adoption.py and pages/type_checking.py. Run once, before
-`arklight build`. Not an ARKlight module -- ARKlight itself never
-touches matplotlib; it only ever sees the finished PNGs under assets/.
+Generates the chart images used by pages/bundle_size.py, pages/adoption.py,
+pages/architecture.py and pages/type_checking.py.
 
-Ported from main's generate_assets.py for the SoA (Separation of
-Areas) branch: the only change is where the two datasets come from --
-main's monolithic data.py doesn't exist here, so BUNDLE_SIZE/SO2025
-are imported from their real homes, content/bundle_size.py and
-content/adoption.py, same values either way (see content/__init__.py:
-"frozen, single-source-of-truth data, one module per domain").
+    python generate_assets.py
+
+Run it before `arklight build` whenever the data in content/ changes.
+Not an ARKlight module: ARKlight has no charting library (and will not
+get one), so charts are drawn here with matplotlib and the compiler only
+ever sees the finished PNGs under assets/.
 """
 import matplotlib
 matplotlib.use("Agg")
@@ -25,15 +23,17 @@ from content.type_checking import (
 
 plt.rcParams.update({
     "font.family": "sans-serif",
-    "axes.edgecolor": "#444",
-    "axes.labelcolor": "#222",
-    "text.color": "#222",
-    "xtick.color": "#444",
-    "ytick.color": "#444",
+    "axes.edgecolor": "#6a5d50",
+    "axes.labelcolor": "#1c1611",
+    "text.color": "#1c1611",
+    "xtick.color": "#6a5d50",
+    "ytick.color": "#6a5d50",
+    "figure.facecolor": "#ffffff",
+    "axes.facecolor": "#ffffff",
 })
 
-COLOR_ARK = "#7c3aed"
-COLOR_OTHER = "#94a3b8"
+COLOR_ARK = "#b8480f"  # the site accent (content/theme.py)
+COLOR_OTHER = "#b9aea1"
 
 # ---------------------------------------------------------- Bar chart
 
@@ -86,13 +86,13 @@ fig, ax = plt.subplots(figsize=(11, 2.2), dpi=160)
 x = list(range(len(stages)))
 for i, label in enumerate(stages):
     ax.add_patch(plt.Rectangle((i - 0.42, 0), 0.84, 1, fill=True,
-                                facecolor="#ede9fe" if i < len(stages) - 1 else "#7c3aed",
-                                edgecolor="#7c3aed"))
+                                facecolor="#fbe8dc" if i < len(stages) - 1 else COLOR_ARK,
+                                edgecolor=COLOR_ARK))
     ax.text(i, 0.5, label, ha="center", va="center", fontsize=8.5,
              color="#222" if i < len(stages) - 1 else "white")
     if i < len(stages) - 1:
         ax.annotate("", xy=(i + 0.58, 0.5), xytext=(i + 0.42, 0.5),
-                     arrowprops=dict(arrowstyle="->", color="#7c3aed"))
+                     arrowprops=dict(arrowstyle="->", color=COLOR_ARK))
 ax.set_xlim(-0.6, len(stages) - 0.4)
 ax.set_ylim(0, 1)
 ax.axis("off")
@@ -103,7 +103,7 @@ plt.close(fig)
 
 # ------------------------------------- TypeScript strict family, by release
 
-COLOR_TS = "#3178c6"
+COLOR_TS = "#3178c6"  # TypeScript blue, kept so the series reads as TypeScript
 
 
 def _release_key(release):
@@ -149,8 +149,8 @@ plt.close(fig)
 # --------------------------------------------------------- Favicon
 
 # components/layout.py's page_shell() links assets/favicon.png on every
-# page; without this the link 404s. A plain 64x64 mark in the site's
-# violet -- deliberately not a logo, just enough that the tab isn't blank.
+# page. A plain 64x64 mark in the site accent -- deliberately not a logo,
+# just enough that the tab isn't blank.
 fig = plt.figure(figsize=(0.64, 0.64), dpi=100)
 fig.patch.set_facecolor(COLOR_ARK)
 fig.text(0.5, 0.47, "A", color="white", ha="center", va="center",

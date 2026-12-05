@@ -34,12 +34,10 @@ import pages.type_checking
 import pages.verdict
 from content.routes import ROUTES
 from content.theme import THEME
-from services.compatibility import check_arklight_compatibility
 from services.styles import register_site_styles
+from services.theming import site_options
 
-check_arklight_compatibility()
-
-site = Site(bg=THEME["bg"])
+site = Site(**site_options(THEME))
 register_site_styles(site, THEME)
 
 

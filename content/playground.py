@@ -1,5 +1,5 @@
 """
-/playground content (PLAN.md Section 9).
+/playground content.
 
 Per-card expand/collapse data, one entry per framework, reusing
 content.features.OUTPUT_MODEL_CARDS (the same copy already used on

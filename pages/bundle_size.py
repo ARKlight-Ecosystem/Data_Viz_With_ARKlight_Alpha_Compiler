@@ -7,7 +7,7 @@ from __future__ import annotations
 # arklight/__init__.py doesn't re-export them, but the preamble binds
 # everything arklight.api defines (AUTHORING-GUIDE.md, "Preamble
 # directives"), so that workaround is gone -- verified by building
-# against alpha 0.066. Page-level State(...)/Computed(...) is fully
+# against alpha 0.70.6. Page-level State(...)/Computed(...) is fully
 # supported for these (unlike component-owned state, see
 # pages/playground.py's Counter() docstring), so this page is the
 # right place to actually exercise them.
@@ -143,7 +143,7 @@ def bundle_size(theme: dict[str, str]):
         Image(
             src="assets/bundle-size-bar.png",
             alt="Bar chart: gzipped JavaScript for ARKlight, Svelte, Vue, React, and Angular",
-            style={"max-width": "100%", "height": "auto"},
+            class_name="chart",
         ),
         budget_checker,
         title="Bundle Size & Performance",

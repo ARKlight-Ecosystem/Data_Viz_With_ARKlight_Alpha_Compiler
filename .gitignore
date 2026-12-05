@@ -1,2 +1,8 @@
 *.patch
 *.log
+__pycache__/
+*.pyc
+ARK/
+*.ark
+node_modules/
+.wrangler/

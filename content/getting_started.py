@@ -1,88 +1,95 @@
-# --------------------------------------------------------------------
-# /getting-started -- the exact CLI section from ARKlight's own
-# README.md, reproduced as real commands (not paraphrased or
-# reformatted), since these are the literal commands a visitor would
-# run -- inventing a different-but-equivalent command would be the
-# actual inaccuracy here.
+"""
+/getting-started content: the commands a newcomer actually runs.
+
+Everything here was run against ARKlight 0.70.6 (the alpha build this
+site is compiled with) and cross-checked with the PyPI release, 0.70.2.
+Commands are shown verbatim -- an equivalent-looking paraphrase would be
+the real inaccuracy.
+"""
+
 GETTING_STARTED_STEPS = [
     (
-        "1. Install (alpha branch -- see the compatibility note below)",
-        "git clone --branch alpha https://github.com/Rae-ARK/ARKlight.git\n"
-        "cd ARKlight\n"
-        "pip install -e .",
-        "Installs the `arklight` package and the `arklight` CLI command.",
+        "1. Install",
+        "pip install arklight",
+        "Needs Python 3.10 or newer. The first arklight command asks you "
+        "to accept the license once (GPLv3 plus ARKlight's additional "
+        "terms). In CI or any non-interactive shell, set "
+        "ARKLIGHT_ACCEPT_LICENSE=1 after reading the LICENSE file.",
     ),
     (
-        "2. Build a site",
-        "arklight build site.py -o ARK --no-open --verbose",
-        "`site.py` must define `site = Site()` and at least one "
-        "`@site.page(\"/route\")`-decorated function. `--verbose` prints "
-        "a line as each compiler stage starts.",
+        "2. Write a site",
+        "arklight new mysite --template simple",
+        "Scaffolds a starter project. Or write site.py by hand: it needs "
+        "# include <stdlib.ARKlight> as its first line, a Site(), and "
+        "at least one @site.page(\"/route\") function that returns a "
+        "Page(...).",
     ),
     (
-        "3. Pack it into a single file",
-        "arklight pack ARK -o mysite.ark",
-        "Sealed by default -- opaque to generic archive tools, but "
-        "still opens directly in a browser (see this site's own "
-        "\"Download offline bundle\" link in the footer).",
+        "3. Build it",
+        "arklight build site.py -o ARK --no-open",
+        "Writes plain HTML, CSS and JavaScript into ARK/. Add "
+        "--verbose to see each compiler stage, or --narrate to have "
+        "the compiler describe what it is doing in sentences.",
     ),
     (
-        "4. Unpack it back",
-        "arklight unpack mysite.ark -o restored",
-        "Auto-detects sealed vs. plain bundles.",
-    ),
-    (
-        "5. Look up a component's schema",
+        "4. Look up a component",
         "arklight search Picture",
-        "Prints required props, whether it allows children, and "
-        "whether it's a Bind(...)-able target. Typo-tolerant -- "
-        "`arklight search pictur` suggests `Picture, PictureSource`.",
+        "Prints required props and what the component may contain. "
+        "Typo-tolerant: arklight search pictur suggests Picture and "
+        "PictureSource.",
+    ),
+    (
+        "5. Ship it",
+        "arklight deploy cloudflare site.py",
+        "Builds, then hands the output to Wrangler (Cloudflare Workers). "
+        "It never installs Wrangler or touches credentials itself. "
+        "Prefer a single file you can open from disk? "
+        "arklight pack ARK -o mysite.ark seals the build into one "
+        ".ark bundle and arklight unpack reverses it.",
     ),
 ]
 
-# --------------------------------------------------------------------
-# CLI surface beyond the five install-to-search steps above -- real
-# commands, not paraphrased, pulled directly from `arklight/cli/
-# main.py`'s own argparse help text and docs/EXPERIMENTAL-APIS.md.
-# Kept as a separate list rather than folded into
-# GETTING_STARTED_STEPS since these aren't a linear "do this next"
-# sequence -- they're independent commands a project reaches for as
-# needed, some of them (--install-button) explicitly gated as
-# experimental rather than an ordinary next step.
 CLI_REFERENCE = [
     (
-        "Scaffold a new project",
+        "Try the alpha channel without touching your install",
+        "arklight --upgrade-alpha",
+        "After a y/N confirmation, clones the separate ARKlight-Alpha "
+        "repository into ./ARKlight-Alpha and installs it, editable, "
+        "into its own ./ARKlight-Alpha-venv. Your existing arklight "
+        "is left alone. This site is built that way.",
+    ),
+    (
+        "Read ARKlight's own docs from the terminal",
+        "arklight search --retrieve-doc",
+        "Prints the documentation index when run from a source checkout; "
+        "add --file NAME to print one document in full. A plain "
+        "pip install does not ship the docs/ folder.",
+    ),
+    (
+        "Scaffold a larger project",
         "arklight new myproject --template production --explain-architecture",
-        "`--template simple|production` picks the starting layout; "
-        "`--explain-architecture` prints guidance on the service-"
-        "oriented, separated-by-concern module split this project's "
-        "own site.py/pages/content/components/services split follows "
-        "-- runnable alone (no project name) to just read the guide.",
+        "--template simple|production picks the starting layout; "
+        "--explain-architecture prints the separation-of-concerns "
+        "module split this very repository follows.",
     ),
     (
         "Turn a build into an installable PWA",
         "arklight pwa ARK --name \"My Site\" --icon assets/icon-192.png:192x192",
-        "Writes a manifest + service worker into the build directory. "
-        "--install-button additionally injects a native "
-        "browser-install-prompt button into every page -- EXPERIMENTAL "
-        "(see the FAQ), gated because it depends entirely on the "
-        "non-standardized beforeinstallprompt browser event.",
+        "Adds a manifest and service worker to the build directory. "
+        "--install-button additionally injects a browser install "
+        "prompt and is flagged experimental (see the FAQ).",
     ),
     (
-        "Override theme values without editing site.py",
+        "Override theme values for one build",
         "arklight build site.py --bg \"#0f0f1a\" --max-width 90rem --lang es",
-        "--bg/--max-width/--font-family/--button-text/--lang all take "
-        "precedence over the matching Site(...) kwarg in the site file "
-        "itself, for a one-off build (CI matrix, a themed preview) "
+        "--bg, --max-width, --font-family, --button-text and "
+        "--lang take precedence over the matching Site(...) options "
         "without touching source.",
     ),
     (
-        "Switch a git-checkout install onto the alpha branch",
-        "arklight --upgrade-alpha",
-        "Fetches, switches/creates the local `alpha` branch, pulls, "
-        "and reinstalls in place (`pip install -e .`) so the CLI "
-        "reflects it immediately -- only works against a git-checkout/"
-        "editable install, the same kind this site's own README asks "
-        "for in step 1 above.",
+        "Rebuild and reload while you edit (alpha)",
+        "arklight live-streaming site.py",
+        "A development helper: rebuilds on file changes and reloads the "
+        "browser. Alpha only.",
     ),
 ]

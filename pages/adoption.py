@@ -29,7 +29,7 @@ def adoption(theme: dict[str, str]):
         Image(
             src="assets/adoption-pie.png",
             alt="Pie chart: relative share of current use among React, Vue, Svelte, and Angular, normalized to 100%",
-            style={"max-width": "480px", "height": "auto"},
+            class_name="chart",
         ),
         title="Market Share & Developer Sentiment",
         description="Stack Overflow Developer Survey 2025: popularity, desire, and admiration for React, Vue, Svelte, and Angular.",

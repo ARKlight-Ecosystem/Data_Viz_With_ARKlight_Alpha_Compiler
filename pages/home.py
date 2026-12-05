@@ -9,20 +9,26 @@ from components.meters import kpi_card
 
 def home(theme: dict[str, str]):
     kpis = Container(
-        kpi_card("0.5 KB", "ARKlight, static page, zero shipped JS beyond nav-highlighting", "ARKlight static", 0.5, 0, 50),
-        kpi_card("5.98 KB", "ARKlight, a page using State/Bind/Action", "ARKlight stateful", 5.98, 0, 50),
+        kpi_card("1.0 KB", "ARKlight, static page -- just nav highlighting and click dispatch", "ARKlight static", 1.02, 0, 50),
+        kpi_card("10 KB", "ARKlight, a page using State/Bind/Action", "ARKlight stateful", 9.96, 0, 50),
         kpi_card("42-48 KB", "React + ReactDOM baseline, before app code", "React baseline", 45, 0, 50),
         class_name="switcher",
     )
     return page_shell(
         Container(
-            Heading("ARKlight vs. Traditional Frontend Frameworks"),
+            Text("Python in · static files out", class_name="eyebrow"),
+            Heading("ARKlight vs. traditional frontend frameworks", class_name="hero-title"),
             Text(
-                "Python compiles to static HTML on one side. Runtime "
-                "JavaScript frameworks -- React, Vue, Svelte, Angular -- "
-                "on the other. This site compares them on real, sourced "
-                "numbers, including bundle sizes ARKlight measured on "
-                "itself, not just quoted from an article.",
+                "Python compiles to plain static HTML on one side. Runtime "
+                "JavaScript frameworks -- React, Vue, Svelte, Angular -- on "
+                "the other. Real, sourced numbers, including bundle sizes "
+                "ARKlight measured on itself.",
+                class_name="lead",
+            ),
+            Container(
+                Link("Read the verdict", href="/verdict", class_name="cta"),
+                Link("See the numbers", href="/bundle-size", class_name="cta-ghost"),
+                class_name="cluster",
             ),
             class_name="hero",
         ),
