@@ -45,7 +45,7 @@ def home(theme: dict[str, str]):
         card_grid(
             Link("Bundle Size & Performance", href="/bundle-size", class_name=card_class()),
             Link("Market Share & Developer Sentiment", href="/adoption", class_name=card_class()),
-            Link("How Each Tool Actually Works", href="/architecture", class_name=card_class()),
+            Link("Where ARKlight Sits Against the Field", href="/architecture", class_name=card_class()),
             Link("Try It -- Live State/Bind/Action Demo", href="/playground", class_name=card_class()),
             Link("Methodology & Sources", href="/methodology", class_name=card_class()),
             Link("The Honest Verdict -- who should (and shouldn't) use ARKlight", href="/verdict", class_name=card_class(is_hero=True)),

@@ -67,15 +67,58 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "z-index": "20",
         "margin-bottom": "1.75rem",
     })
+    # A plain flex row: brand, then the pill nav, then a CTA button --
+    # the brand/nav/CTA layout almost every 2026 SaaS marketing site
+    # ships (dub.link included), replacing the old lone full-width nav
+    # pill. `flex-wrap: wrap` is the only concession to narrow
+    # viewports -- intrinsic, no @media -- so a phone-width header
+    # drops the CTA to its own row instead of overflowing.
+    site.style("site-header-inner", {
+        "display": "flex",
+        "align-items": "center",
+        "flex-wrap": "nowrap",
+        "gap": "0.75rem 1rem",
+        # `<header>` itself is a flex container by ARKlight's base
+        # stylesheet (`header { display: flex; flex-wrap: wrap }`) with
+        # this div as its one and only child. A lone flex item defaults
+        # to `min-width: auto` -- its own unshrunk content size -- so
+        # without an explicit width/min-width here, this row refused to
+        # shrink below the combined width of the brand, the un-wrapped
+        # nav pill, and the CTA, and pushed the whole page into
+        # horizontal overflow on a narrow viewport. Not an ARKlight
+        # defect (checked arklight-alpha's issue register and
+        # CHANGELOG.md: nothing matching an overflow/min-width bug is
+        # logged there) -- just this new header markup needing the same
+        # "flex item that must be allowed to shrink" treatment `.nav`
+        # already gets below.
+        "width": "100%",
+        "min-width": "0",
+    })
+    site.style("brand", {
+        "flex": "0 0 auto",
+        "font-size": "1.15rem",
+        "font-weight": "800",
+        "letter-spacing": "-0.02em",
+        "color": t["ink"],
+        "margin-right": "0.25rem",
+        ":hover:color": t["accent"],
+        ":hover:text-decoration": "none",
+    })
     site.style("nav", {
         **glass,
         "display": "flex",
+        # Explicit here, not left to inherit from ARKlight's base `.nav`
+        # rule (which sets `flex-wrap: wrap`): `allow_redefine=True`
+        # merges property by property, so anything this dict doesn't
+        # name falls through to the base rule unchanged. Same reasoning
+        # as `site-header-inner`'s `width`/`min-width` above.
         "flex-wrap": "nowrap",
         "overflow-x": "auto",
         "gap": "0.15rem",
         "padding": "0.4rem",
         "margin": "0",
-        "width": "100%",
+        "flex": "1 1 auto",
+        "min-width": "0",
         "border-radius": "999px",
         "scrollbar-width": "none",
     }, allow_redefine=True)
@@ -90,6 +133,12 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "&:hover": {"background": t["accent_soft"], "text-decoration": "none"},
         "&.is-active": {"background": t["accent"], "color": "#ffffff"},
     }, allow_redefine=True)
+    site.style("nav-cta", {
+        "flex": "0 0 auto",
+        "padding": "0.55rem 1.1rem",
+        "font-size": "0.92rem",
+        "box-shadow": "none",
+    })
 
     # ---- Surfaces -------------------------------------------------------
     site.style("card", {
@@ -145,17 +194,20 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "margin-bottom": "1rem",
     })
     site.style("hero-title", {
-        "font-size": "clamp(2rem, 5.2vw, 3.4rem)",
-        "line-height": "1.08",
+        # Upper end raised from 3.4rem now that the page itself can run
+        # to 90rem wide (content/theme.py) -- the old ceiling was tuned
+        # for a 70rem column and looked small once the container grew.
+        "font-size": "clamp(2.1rem, 5.6vw, 4.1rem)",
+        "line-height": "1.05",
         "letter-spacing": "-0.035em",
-        "margin": "0 0 1rem",
-        "max-width": "20ch",
+        "margin": "0 0 1.1rem",
+        "max-width": "24ch",
     })
     site.style("lead", {
-        "font-size": "clamp(1.05rem, 2vw, 1.22rem)",
+        "font-size": "clamp(1.08rem, 1.6vw, 1.3rem)",
         "color": t["muted"],
         "max-width": "62ch",
-        "margin-bottom": "1.5rem",
+        "margin-bottom": "1.75rem",
     })
     site.style("cta", {
         "display": "inline-block",

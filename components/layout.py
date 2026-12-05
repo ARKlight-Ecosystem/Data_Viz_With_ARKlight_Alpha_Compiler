@@ -14,6 +14,28 @@ def nav():
     )
 
 
+def header():
+    """
+    Brand + nav + CTA row, the layout a 2026 SaaS marketing site (dub.link
+    and peers) uses instead of a lone full-width pill of links.
+
+    The brand wordmark and CTA are deliberately siblings of `nav()`'s
+    `<nav class="nav">`, not children of it: ARKlight's shipped runtime
+    auto-highlights every `.nav a` whose href matches the current route
+    (`highlightActiveNavLink`, arklight/backend/js/runtime/nav.py) -- fine
+    for the route links themselves, but it would also silently flip the
+    CTA button to the "is-active" fill color on /getting-started, and the
+    brand link to it on /. Keeping both outside `.nav` opts them out of
+    that behavior without touching ARKlight's own runtime.
+    """
+    return Container(
+        Link("ARKlight", href="/", class_name="brand"),
+        nav(),
+        Link("Get Started", href="/getting-started", class_name="cta nav-cta"),
+        class_name="site-header-inner",
+    )
+
+
 def footer():
     """Site footer, carrying the 'Built with ARKlight' badge verbatim from
     the ARKlight repo (assets/arklight-badge.svg, unmodified)."""
@@ -56,7 +78,7 @@ def page_shell(*children, title, description, theme, og_image=None, state=None):
     """
     return Page(
         *(state or []),
-        Header(nav(), class_name="site-header"),
+        Header(header(), class_name="site-header"),
         Main(*children, class_name="page"),
         footer(),
         title=title,

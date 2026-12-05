@@ -20,7 +20,18 @@ THEME = {
         '"Helvetica Neue", Arial, sans-serif'
     ),
     "mono": 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace',
-    "max_width": "min(100% - 2rem, 70rem)",
+    # Modern SaaS marketing sites (dub.link and peers) run noticeably
+    # wider than a classic prose measure -- 70rem (~1120px) reads as a
+    # blog/docs column, not a product site. ARKlight's own
+    # CONTAINER-WIDTH-BUG.md fix already made max_width a real,
+    # reachable Site(...) kwarg for exactly this reason ("a real site
+    # could plausibly want a wider layout" -- CONFIGURABILITY.md's
+    # reachability rule); this is that override exercised, not a new
+    # mechanism. 90rem (~1440px) matches the content width most 2026
+    # SaaS marketing sites ship at, with room for the hero to breathe
+    # on large monitors without the nav/footer losing their own
+    # internal max-width-based grouping.
+    "max_width": "min(100% - 2.5rem, 90rem)",
     # -- --ark-* custom properties (set on :root) -----------------------
     "ink": "#1c1611",
     "muted": "#6a5d50",

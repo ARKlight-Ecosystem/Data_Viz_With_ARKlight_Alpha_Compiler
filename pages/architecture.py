@@ -9,9 +9,11 @@ from content.features import FEATURES, OUTPUT_MODEL_CARDS
 
 
 def _output_model_cards():
-    # Bento grid: one card per tool's output model, ARKlight's own card
-    # as the "hero" (it's the one genuinely different answer among
-    # five, not just a smaller/larger number like the others).
+    # Bento grid: one card per category's closest relative, ARKlight's
+    # own card as the "hero" -- not because it wins a shared scorecard,
+    # but because it's the one card that doesn't belong to any of the
+    # other four rows' category in the first place (arklight-alpha's
+    # WHAT-ARKLIGHT-IS.md, Section 5).
     return card_grid(*[
         Container(
             Heading(name, level=3),
@@ -25,27 +27,28 @@ def _output_model_cards():
 def _feature_table():
     rows = [
         TableRow(
-            TableCell(Strong(axis)),
-            TableCell(react),
-            TableCell(vue),
-            TableCell(svelte),
-            TableCell(angular),
-            TableCell(ark),
+            TableCell(Strong(category)),
+            TableCell(closest_relative),
+            TableCell(real_difference),
         )
-        for axis, react, vue, svelte, angular, ark in FEATURES
+        for category, closest_relative, real_difference in FEATURES
     ]
-    return data_table(["Axis", "React", "Vue", "Svelte", "Angular", "ARKlight"], rows)
+    return data_table(["Category", "Closest relative", "The real difference"], rows)
 
 
 def architecture(theme: dict[str, str]):
     return page_shell(
-        Heading("How Each Tool Actually Works"),
+        Heading("Where ARKlight Sits Against the Rest of the Field"),
         Text(
-            "The frameworks on the left ship a runtime to the browser and "
-            "keep the page alive with it. ARKlight compiles once, at "
-            "build time, and the browser gets plain files.",
+            "ARKlight's authoring ideas come from frontend-framework "
+            "lineage; its compiled output is static-site-generator-shaped. "
+            "That combination isn't a recognized category of its own, so "
+            "rather than force a six-column bake-off against tools it "
+            "isn't actually a peer of, this page compares it against the "
+            "nearest relative on each axis it touches -- the same shape "
+            "arklight-alpha's own docs use to place it.",
         ),
-        Heading("Output model, at a glance", level=2),
+        Heading("Closest relative per category", level=2),
         _output_model_cards(),
         Heading("Full comparison", level=2),
         _feature_table(),
@@ -61,7 +64,7 @@ def architecture(theme: dict[str, str]):
             alt="Diagram of ARKlight's compiler pipeline from Python source to static files",
             class_name="chart",
         ),
-        title="How Each Tool Actually Works",
-        description="Architectural comparison: virtual DOM, compile-away, and static-compiler models.",
+        title="Where ARKlight Sits Against the Rest of the Field",
+        description="ARKlight compared against its closest relative in each category it touches, not a head-to-head bake-off against peers it doesn't have yet.",
         theme=theme,
     )
