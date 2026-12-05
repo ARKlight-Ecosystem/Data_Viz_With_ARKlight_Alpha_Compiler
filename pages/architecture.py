@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from components.charts import themed_chart
 
-from components.cards import card_class, card_grid
+from components.cards import CARD_REVEAL, card_class, card_grid
 from components.layout import page_shell
 from components.tables import data_table
 from content.features import FEATURES, OUTPUT_MODEL_CARDS
@@ -20,6 +20,7 @@ def _output_model_cards():
             Heading(name, level=3),
             Text(desc, class_name="muted"),
             class_name=card_class(is_hero=hero),
+            on_reveal=CARD_REVEAL,
         )
         for name, _summary, desc, hero in OUTPUT_MODEL_CARDS
     ])

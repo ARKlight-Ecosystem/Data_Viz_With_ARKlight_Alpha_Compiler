@@ -603,9 +603,31 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         ":focus:left": "0.75rem",
     })
 
+    # ---- Scroll reveal --------------------------------------------------
+    # `on_reveal="reveal"` (stable since v0.063, not one of the 7 gated
+    # experimental features -- see arklight/ir/schema.py's REVEAL_REGISTRY)
+    # adds a toggle class (default "is-visible", left as-is rather than
+    # overridden with `toggle_class=` on every call site) the first time
+    # an element enters the viewport, via one shared IntersectionObserver
+    # the shipped runtime wires up -- no script-extension needed. A
+    # one-shot fade/slide-up: the un-revealed state only exists above the
+    # fold's own scroll position, so it never fights `.card:hover`'s own
+    # transform once revealed.
+    site.style("reveal", {
+        "opacity": "0",
+        "transform": "translateY(14px)",
+        "transition": "opacity 0.5s ease, transform 0.5s ease",
+    })
+    site.style_selector(".reveal", {"&.is-visible": {"opacity": "1", "transform": "none"}})
+
     # ---- Reduced motion -----------------------------------------------------
     # Class-keyed @media blocks are the only form `site.media_query` takes;
     # these are the "preference" kind (a11y), not viewport breakpoints,
     # the one use the experimental-API docs say justifies it.
     for cls in ("card", "cta", "theme-opt", "playground-panel"):
         site.media_query("prefers-reduced-motion: reduce", cls, {"transition": "none"})
+    # A reduced-motion visitor still needs to see the content: without this,
+    # "no transition" would mean "stuck at opacity: 0" forever, since the
+    # reveal class is still added by the IntersectionObserver -- it would
+    # just no longer animate into view.
+    site.media_query("prefers-reduced-motion: reduce", "reveal", {"opacity": "1", "transform": "none"})

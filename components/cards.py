@@ -9,8 +9,24 @@ def card_class(is_hero: bool = False) -> str:
     cards, /playground's framework cards) all made this same decision
     independently before this split -- worth naming once rather than
     re-deriving the string each time.
+
+    Also carries `.reveal` (services/styles.py): paired with
+    `on_reveal="reveal"` at each call site (CARD_REVEAL below), one
+    shared `IntersectionObserver` fades/slides each card up the first
+    time it enters the viewport. Centralized here for the same reason
+    the card/hero split is -- so a call site can't add one half of the
+    pair and forget the other.
     """
-    return "card bento-hero" if is_hero else "card"
+    base = "card bento-hero" if is_hero else "card"
+    return f"{base} reveal"
+
+
+# `on_reveal="reveal"` as a kwarg, not folded into `card_class()`'s
+# return value -- it's a distinct prop (`data-ark-on-reveal`), not a
+# class name, but every `card_class()` call site needs both, so this
+# constant keeps `on_reveal=CARD_REVEAL` next to `class_name=card_class(...)`
+# at each one instead of repeating the literal string "reveal" three times.
+CARD_REVEAL = "reveal"
 
 
 def card_grid(*cards):

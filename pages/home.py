@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 
-from components.cards import card_class, card_grid
+from components.cards import CARD_REVEAL, card_class, card_grid
 from components.layout import page_shell
 from components.meters import kpi_card
 
@@ -43,12 +43,12 @@ def home(theme: dict[str, str]):
         # what exists) with no @media query, consistent with
         # ARKlight's intrinsic-only responsive model.
         card_grid(
-            Link("Bundle Size & Performance", href="/bundle-size", class_name=card_class()),
-            Link("Market Share & Developer Sentiment", href="/adoption", class_name=card_class()),
-            Link("Where ARKlight Sits Against the Field", href="/architecture", class_name=card_class()),
-            Link("Try It -- Live State/Bind/Action Demo", href="/playground", class_name=card_class()),
-            Link("Methodology & Sources", href="/methodology", class_name=card_class()),
-            Link("The Honest Verdict -- who should (and shouldn't) use ARKlight", href="/verdict", class_name=card_class(is_hero=True)),
+            Link("Bundle Size & Performance", href="/bundle-size", class_name=card_class(), on_reveal=CARD_REVEAL),
+            Link("Market Share & Developer Sentiment", href="/adoption", class_name=card_class(), on_reveal=CARD_REVEAL),
+            Link("Where ARKlight Sits Against the Field", href="/architecture", class_name=card_class(), on_reveal=CARD_REVEAL),
+            Link("Try It -- Live State/Bind/Action Demo", href="/playground", class_name=card_class(), on_reveal=CARD_REVEAL),
+            Link("Methodology & Sources", href="/methodology", class_name=card_class(), on_reveal=CARD_REVEAL),
+            Link("The Honest Verdict -- who should (and shouldn't) use ARKlight", href="/verdict", class_name=card_class(is_hero=True), on_reveal=CARD_REVEAL),
         ),
         title="ARKlight vs. Traditional Frontend Frameworks",
         description="A sourced comparison of ARKlight against React, Vue, Svelte, and Angular.",
