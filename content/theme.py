@@ -30,7 +30,7 @@ the dark/light switch itself.
 
 from __future__ import annotations
 
-from config import SITE_EXTRA_OPTIONS
+from site_config import SITE_EXTRA_OPTIONS
 
 
 def site_options(theme: dict[str, str]) -> dict[str, str]:

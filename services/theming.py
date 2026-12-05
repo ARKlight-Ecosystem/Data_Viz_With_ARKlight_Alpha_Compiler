@@ -30,9 +30,19 @@ the dark/light switch itself.
 
 from __future__ import annotations
 
+from site_config import AUTHOR, BASE_URL
+
 
 def site_options(theme: dict[str, str]) -> dict[str, str]:
-    """Keyword arguments for `Site(...)`."""
+    """Keyword arguments for `Site(...)`.
+
+    `author`/`base_url` are read by `arklight.backend.seo.SEOBackend`
+    (always-on: robots.txt + a default og-image.svg are written either
+    way) -- `author` adds a sitewide `<meta name="author">` and the
+    og-image byline; `base_url`, while unset (see site_config.py), means
+    sitemap.xml stays un-generated rather than built from a guessed
+    origin.
+    """
     return {
         "bg": theme["bg"],
         "font_family": theme["font"],
@@ -40,4 +50,6 @@ def site_options(theme: dict[str, str]) -> dict[str, str]:
         "button_text": "#ffffff",
         "grid_min": "15rem",
         "stack_space": "1.1rem",
+        "author": AUTHOR,
+        "base_url": BASE_URL,
     }

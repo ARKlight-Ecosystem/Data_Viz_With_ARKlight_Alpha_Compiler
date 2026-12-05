@@ -1,7 +1,7 @@
 # include <stdlib.ARKlight>
 from __future__ import annotations
 
-from config import DEFAULT_OG_IMAGE, FAVICON, PRIMARY_NAV_COUNT, REPO_URL, SOURCE_URL, THEME_OPTIONS
+from site_config import DEFAULT_OG_IMAGE, FAVICON, PRIMARY_NAV_COUNT, REPO_URL, SOURCE_URL, THEME_OPTIONS
 from content.routes import ROUTES
 
 

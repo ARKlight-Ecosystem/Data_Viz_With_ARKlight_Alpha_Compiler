@@ -8,6 +8,25 @@ generate_assets.py (which deliberately has no import path back to
 Site()/ARKlight -- see that module's own docstring) as it is from
 site.py.
 
+Named `site_config.py`, not `arklight.config.py`: the latter is a
+*reserved* filename ARKlight's own compiler looks for next to site.py
+(`arklight.config.find_config`/`load_config`) and `exec`s expecting a
+single top-level `CONFIG = {...}` dict with a fixed, known schema --
+`live_streaming` (dev-server host/port), `csp` (strict_csp override),
+`rei` (default narration mode), `experimental` (nudge toggles), and
+the bare `overdrive` flag (see `arklight/config.py` and every
+`arklight new` template's scaffolded `arklight.config.py`, which
+writes exactly those sections, all commented out). None of that is
+what this module holds -- nav split count, theme switch labels, asset
+paths, repo links -- so giving it the reserved name would both get
+silently ignored by every one of those known sections (unknown
+sections are warned about, never read) and invite a future
+`arklight.config.py` for this project's real build-tool policy (see
+that file at the repo root) to collide with it. This file is a
+perfectly ordinary, directly-`import`-able Python module instead, the
+same way the `production` scaffold's own `content/site_content.py`
+is.
+
 What deliberately stays OUT of here: content/theme.py's THEME/
 LIGHT_THEME (a design-token dict, already its own documented single
 source of truth) and every content/*.py module's per-page data. Those
@@ -59,6 +78,31 @@ DEFAULT_OG_IMAGE = "assets/bundle-size-bar-dark.png"
 
 REPO_URL = "https://github.com/ARKlight-Ecosystem/ARKlight"
 SOURCE_URL = "https://github.com/ARKlight-Ecosystem/Data_Viz_With_ARKlight_Alpha_Compiler"
+
+# -- SEO backend inputs (arklight.backend.seo.SEOBackend) --------------------
+# Both are Site(...) kwargs the SEO backend reads if present; neither is a
+# flag that turns the backend on -- robots.txt and a default og-image.svg
+# are written unconditionally regardless of either value.
+#
+# AUTHOR: a real, publicly-verifiable fact (the GitHub org every link on
+# this site already points at), not a made-up byline -- feeds <meta
+# name="author"> and the generated og-image.svg's byline line.
+AUTHOR = "ARKlight Ecosystem"
+
+# BASE_URL: deliberately left unset. The SEO backend gates sitemap.xml's
+# generation on this exact value -- a sitemap's <loc> entries must be
+# absolute per the sitemap protocol, so rather than guess at this site's
+# eventual origin (wrangler.jsonc's worker name alone doesn't determine
+# the real *.workers.dev subdomain -- that's assigned per Cloudflare
+# account, not present anywhere in this repo -- and no custom domain is
+# configured), this stays None until a real deployed origin exists to put
+# here. Same "don't guess, state the limitation" posture this repo
+# already holds elsewhere (docs/build-log/ARKLIGHT-COMPATIBILITY-LOG.md,
+# NATIVE-WRAPPERS-LOG.md) and the one arklight.compiler.overdrive itself
+# documents. Set this the day the site has a real address, and
+# sitemap.xml plus robots.txt's Sitemap: line both start being generated
+# with no other change needed.
+BASE_URL = None
 
 # Theme-switch control: (state key, label, integer written to the
 # sitewide `theme_pick` state). Moved from components/layout.py, which
