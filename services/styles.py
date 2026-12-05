@@ -48,6 +48,20 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "font-size": "1.02rem",
         "-webkit-font-smoothing": "antialiased",
     })
+    # ---- Edge-to-edge content container ----------------------------------
+    # `body` itself no longer caps width at all (content/theme.py's
+    # `max_width: "none"` -- the edge-to-edge override). `.container`
+    # is the readable-measure wrapper used *inside* full-bleed bands
+    # (header, hero, footer) so their background still runs the full
+    # width of the viewport while their actual content doesn't stretch
+    # into unreadable full-viewport-wide rows on an ultrawide monitor --
+    # the same "full-bleed band, constrained content" split a 2026 SaaS
+    # marketing site (dub.link and peers) uses.
+    site.style("container", {
+        "width": "100%",
+        "max-width": t["content_width"],
+        "margin": "0 auto",
+    })
     site.style_selector("::selection", {"background": t["accent_line"]})
     site.style_selector("h1, h2, h3", {"letter-spacing": "-0.025em"})
     site.style_selector("h2", {
@@ -94,13 +108,32 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "width": "100%",
         "min-width": "0",
     })
+    site.style("brand-group", {
+        "display": "flex",
+        "align-items": "center",
+        "gap": "0.55rem",
+        "flex": "0 0 auto",
+        "margin-right": "0.25rem",
+    })
+    site.style("brand-logo-box", {
+        "width": "1.9rem",
+        "height": "1.9rem",
+        "border-radius": "7px",
+        "overflow": "hidden",
+        "flex": "0 0 auto",
+    })
+    site.style("brand-logo", {
+        "width": "100%",
+        "height": "100%",
+        "object-fit": "cover",
+        "display": "block",
+    })
     site.style("brand", {
         "flex": "0 0 auto",
         "font-size": "1.15rem",
         "font-weight": "800",
         "letter-spacing": "-0.02em",
         "color": t["ink"],
-        "margin-right": "0.25rem",
         ":hover:color": t["accent"],
         ":hover:text-decoration": "none",
     })
@@ -216,7 +249,7 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "font-weight": "600",
         "padding": "0.7rem 1.3rem",
         "border-radius": "999px",
-        "box-shadow": "0 6px 18px rgba(184, 72, 15, 0.28)",
+        "box-shadow": "0 6px 18px rgba(226, 31, 43, 0.35)",
         "transition": "transform 0.15s ease, background 0.15s ease",
         ":hover:background": t["accent_hover"],
         ":hover:color": "#ffffff",
@@ -294,12 +327,18 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
     site.style_selector("code", {"font-family": t["mono"], "font-size": "0.9em"})
 
     # ---- Charts and figures -------------------------------------------------
+    # Charts are now generated (generate_assets.py) with a dark
+    # figure/axes background matching this theme, so the wrapper
+    # behind them is dark glass too instead of the old white card --
+    # a white box around a dark chart image read as a mismatched crop,
+    # not a deliberate frame.
     site.style("chart", {
+        **glass,
         "max-width": "100%",
         "height": "auto",
         "border-radius": "16px",
-        "box-shadow": t["glass_shadow"],
-        "background": "#ffffff",
+        "padding": "0.75rem",
+        "display": "block",
     })
     site.style_selector("meter", {"width": "100%", "height": "0.8rem", "accent-color": t["accent"]})
 
@@ -308,6 +347,8 @@ def register_site_styles(site, theme: dict[str, str]) -> None:
         "margin-top": "3.5rem",
         "padding-top": "1.5rem",
         "border-top": f"1px solid {t['border']}",
+    })
+    site.style("site-footer-inner", {
         "display": "flex",
         "flex-wrap": "wrap",
         "align-items": "center",

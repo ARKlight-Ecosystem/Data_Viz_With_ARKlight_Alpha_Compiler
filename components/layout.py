@@ -14,6 +14,25 @@ def nav():
     )
 
 
+def brand():
+    """
+    Logo mark + wordmark, both pointing home. `Link()` is text-only
+    (gotcha #5 -- SKILL.md), so the logo image can't sit *inside* the
+    "ARKlight" link; instead it gets its own stretched invisible link
+    over the image, exactly the `.badge-box` pattern `footer()` already
+    uses below for the same reason.
+    """
+    return Container(
+        Container(
+            Image(src="assets/arklight-logo.png", alt="", class_name="brand-logo"),
+            Link("ARKlight", href="/"),
+            class_name="badge-box brand-logo-box",
+        ),
+        Link("ARKlight", href="/", class_name="brand"),
+        class_name="brand-group",
+    )
+
+
 def header():
     """
     Brand + nav + CTA row, the layout a 2026 SaaS marketing site (dub.link
@@ -29,10 +48,10 @@ def header():
     that behavior without touching ARKlight's own runtime.
     """
     return Container(
-        Link("ARKlight", href="/", class_name="brand"),
+        brand(),
         nav(),
         Link("Get Started", href="/getting-started", class_name="cta nav-cta"),
-        class_name="site-header-inner",
+        class_name="site-header-inner container",
     )
 
 
@@ -40,24 +59,27 @@ def footer():
     """Site footer, carrying the 'Built with ARKlight' badge verbatim from
     the ARKlight repo (assets/arklight-badge.svg, unmodified)."""
     return Footer(
-        # Link() accepts text only, so the badge image can't sit inside
-        # it. The link is stretched over the image instead (see
-        # `.badge-box` in services/styles.py); its text stays in the DOM
-        # for screen readers.
         Container(
-            Image(
-                src="assets/arklight-badge.svg",
-                alt="Built with ARKlight",
-                class_name="badge",
+            # Link() accepts text only, so the badge image can't sit inside
+            # it. The link is stretched over the image instead (see
+            # `.badge-box` in services/styles.py); its text stays in the DOM
+            # for screen readers.
+            Container(
+                Image(
+                    src="assets/arklight-badge.svg",
+                    alt="Built with ARKlight",
+                    class_name="badge",
+                ),
+                Link("Built with ARKlight", href=REPO_URL),
+                class_name="badge-box",
             ),
-            Link("Built with ARKlight", href=REPO_URL),
-            class_name="badge-box",
-        ),
-        Container(
-            Link("Source on GitHub", href=SOURCE_URL),
-            Link("ARKlight", href=REPO_URL),
-            Link("Methodology", href="/methodology"),
-            class_name="footer-links",
+            Container(
+                Link("Source on GitHub", href=SOURCE_URL),
+                Link("ARKlight", href=REPO_URL),
+                Link("Methodology", href="/methodology"),
+                class_name="footer-links",
+            ),
+            class_name="site-footer-inner container",
         ),
         class_name="site-footer",
     )
@@ -75,11 +97,16 @@ def page_shell(*children, title, description, theme, og_image=None, state=None):
     allows `State(...)` as a direct child of `Page(...)`, so these are
     spliced in as siblings of the visual tree rather than nested in it;
     the Buttons and Binds that use them can live anywhere below.
+
+    `Main`'s own direct children are wrapped in one `.container` div so
+    every page's content sits at the same readable measure as the
+    header/footer bands, now that `body` itself runs edge to edge
+    (content/theme.py's `max_width: "none"`).
     """
     return Page(
         *(state or []),
         Header(header(), class_name="site-header"),
-        Main(*children, class_name="page"),
+        Main(Container(*children, class_name="container"), class_name="page"),
         footer(),
         title=title,
         description=description,

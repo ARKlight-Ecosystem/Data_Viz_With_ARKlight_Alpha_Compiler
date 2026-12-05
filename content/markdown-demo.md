@@ -16,6 +16,12 @@ nodes. This one is just this file -- `alpha` discovers it under
   nodes, not just HTML string interpolation.
 - A [link back to the home page](/) resolves the same way an
   `@site.page`-registered link does.
+- An external link -- like the
+  [live deployment of this site](https://arklight.horizonarkstudio.workers.dev/)
+  -- renders fine too, but only to some extent: Markdown-as-content
+  links are plain anchors, so an internal route gets no active-link
+  highlighting and an external one gets no `rel`/target handling
+  beyond whatever the fenced-in HTML itself does.
 
 A fenced block:
 
