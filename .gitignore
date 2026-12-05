@@ -6,3 +6,4 @@ ARK/
 *.ark
 node_modules/
 .wrangler/
+*.txt
