@@ -1,12 +1,8 @@
 # include <stdlib.ARKlight>
 from __future__ import annotations
 
-from content.routes import PRIMARY_NAV_COUNT, ROUTES
-
-THEME_OPTIONS = (("system", "Auto", 0), ("light", "Light", 1), ("dark", "Dark", 2))
-
-REPO_URL = "https://github.com/ARKlight-Ecosystem/ARKlight"
-SOURCE_URL = "https://github.com/ARKlight-Ecosystem/Data_Viz_With_ARKlight_Alpha_Compiler"
+from config import DEFAULT_OG_IMAGE, FAVICON, PRIMARY_NAV_COUNT, REPO_URL, SOURCE_URL, THEME_OPTIONS
+from content.routes import ROUTES
 
 
 def nav():
@@ -186,8 +182,8 @@ def page_shell(*children, title, description, theme, og_image=None, state=None):
         ),
         title=title,
         description=description,
-        favicon="assets/favicon.png",
+        favicon=FAVICON,
         og_title=title,
         og_description=description,
-        og_image=og_image or "assets/bundle-size-bar-dark.png",
+        og_image=og_image or DEFAULT_OG_IMAGE,
     )

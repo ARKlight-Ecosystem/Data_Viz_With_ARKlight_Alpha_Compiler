@@ -16,6 +16,13 @@ current state.
 - [`REACT-SVELTE-SEAMS.md`](./REACT-SVELTE-SEAMS.md) -- three places
   where ARKlight's closed vocabulary stops behaving like React or
   Svelte, each confirmed against the installed package's own source.
+- [`RETROSPECTIVE.md`](./RETROSPECTIVE.md) -- honest, specific notes on
+  what worked well and what had a real cost, from actually building a
+  multi-page site in ARKlight.
+- [`NATIVE-WRAPPERS-LOG.md`](./NATIVE-WRAPPERS-LOG.md) -- a real pass
+  through ARKlight's in-progress `arklight android`/`arklight desktop`
+  packaging backends: what scaffolded, built, and launched, and what
+  wasn't attempted. Backs the `/native-wrappers` page.
 - [`RETIRED-ARK-BUNDLE-PIPELINE.md`](./RETIRED-ARK-BUNDLE-PIPELINE.md) --
   the `.ark` single-file bundle, `arklight pack`, and the Android
   "no app to open this" problem it was built to solve. This whole

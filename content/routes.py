@@ -12,12 +12,11 @@ without a matching decorator in site.py gives a nav link to a page
 that was never built; a decorator in site.py without an entry here
 just means that route won't show up in the nav (both are mistakes
 worth catching in review, not something ARKlight enforces for you).
-"""
 
-# How many of ROUTES' leading entries stay visible in the header; the rest
-# collapse into a "More" menu (components/layout.py's nav()). Twelve links
-# wrapped to 2-3 rows and made the sticky header ~150px tall.
-PRIMARY_NAV_COUNT = 6
+How many of these leading entries stay visible in the header before
+the rest collapse into a "More" menu is a decision, not data -- see
+`config.PRIMARY_NAV_COUNT`.
+"""
 
 ROUTES = [
     ("/", "Home"),
@@ -31,6 +30,7 @@ ROUTES = [
     ("/changelog", "Changelog"),
     ("/faq", "FAQ"),
     ("/playground", "Playground"),
+    ("/native-wrappers", "Native Wrappers"),
     # Markdown-authored, not a @site.page in site.py -- discovered from
     # content/markdown-demo.md by alpha's Markdown-as-content pipeline
     # instead. Listed here so the site's own nav links to it; it does

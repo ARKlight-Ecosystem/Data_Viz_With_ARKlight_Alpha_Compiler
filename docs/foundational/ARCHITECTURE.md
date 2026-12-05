@@ -23,6 +23,16 @@
   `Site(...)` accepts directly) and `styles.py` (every
   `site.style`/`site.style_selector`/`site.media_query` call the site
   makes). See "Theming" below for why that's two files, not one.
+- **`config.py`** -- the site's own cross-cutting decisions that
+  aren't page content, a theme color, or a build/deploy step: the nav
+  "More" menu split count, the non-color `Site(...)` options, shared
+  asset paths (favicon, default Open Graph image), and the repo/source
+  links the footer uses. These used to be inline literals duplicated
+  across `content/routes.py`, `services/theming.py`, and
+  `components/layout.py`; each of those modules now imports them from
+  here instead of owning its own copy. Pure data, no ARKlight import --
+  safe to import from `generate_assets.py` too, which deliberately has
+  no import path back to `Site()`.
 
 ## `site.py`: composition root, not a page
 
@@ -79,9 +89,9 @@ every rough edge at the seam between the two modes:
   hand to add nav entries pointing at the Markdown pages; alpha's own
   synthesized nav for those pages has no equivalent way to link back.
 
-See the root [`README.md`](../../README.md)'s "Markdown authoring
-demo" section for the fuller write-up, including the three build-time
-test fixtures that exercise this seam directly.
+See [`MARKDOWN-AUTHORING.md`](./MARKDOWN-AUTHORING.md) for the fuller
+write-up, including the three build-time test fixtures that exercise
+this seam directly.
 
 ## Theming
 
@@ -150,3 +160,51 @@ at a time, and a chart repaints with the rest of the page instead of
 staying a light image on a dark background. Server-rendered state is
 dark, so the dark variant is what shows with JS disabled or before the
 runtime runs.
+
+## The `/playground` page
+
+A dedicated, live tour of ARKlight's reactive-core vdom (`docs/
+Foundational/DESIGN-NOTES.md`'s 8-stage "Reactive-core vdom staging" --
+real client-side diffing through a vendored `snabbdom` `patch()`, not a
+full-page re-render on every state change), rather than a single
+pattern repeated across sections:
+
+- **Component-owned state + reactive class binding** (Stages 1-2) --
+  a card grid where every card is the same `FrameworkCard` component
+  (`component(state=...)`) called multiple times, each with its own
+  independent `open` state, and two independent `Counter` instances
+  proving neither shares the other's count.
+- **`Computed`/`Derive`, `Watch`, two-way `bind_value`, and `Repeat`/
+  `Show`** (Stages 4-7) -- a live task list: type into a two-way-bound
+  `Input`, `Watch(...)` clears it after each add, `Repeat(...)` patches
+  just the list, and `Show(Predicate.is_empty(...))` covers the
+  zero-items case. Deliberately a list of plain strings, not
+  `{text, done}`-shaped records -- see
+  [`../build-log/REACT-SVELTE-SEAMS.md`](../build-log/REACT-SVELTE-SEAMS.md),
+  seam 2, for why `Repeat` doesn't support per-field record access yet.
+- **Event-dispatch modifiers** (Stage 3) -- the same
+  `Action.increment(...)`/`Action.reset(...)` behind three buttons with
+  different `.debounce(...)`/`.throttle(...)`/`.with_modifiers("once")`
+  timing, so the difference is something you click through rather than
+  read about.
+- **State persistence** (Stage 8) isn't re-demoed on this page -- it's
+  already running sitewide, in the dark/light/system theme switch in
+  the header (`State(..., persist=True)`, `components/layout.py`).
+
+## The `/type-checking` page
+
+Compares what a failed authoring-time check does to the build in
+TypeScript and in ARKlight. TypeScript's side comes from
+`microsoft/TypeScript-website` (pinned in `content/type_checking.py`) and
+is re-run on a real `tsc`; ARKlight's side is measured on the `alpha`
+compiler. Every figure is frozen in `content/type_checking.py`, and
+`tools/check_type_checking_data.py` re-derives each one from its source
+and exits non-zero if any has drifted:
+
+```bash
+ARKLIGHT_ACCEPT_LICENSE=1 python tools/check_type_checking_data.py \
+    --typescript-website ../TypeScript-website --tsc path/to/tsc
+```
+
+`--tsc` is optional; without it the two `tsc` behavioral probes are
+reported as skipped, not passed.

@@ -19,6 +19,10 @@ that list at import time (see the bottom of this file) -- ROUTES drives
 components.layout.nav() independently of the decorators here, and
 nothing in ARKlight itself keeps the two in sync automatically (see
 content/routes.py's own docstring).
+
+Cross-cutting decisions that aren't page content or theme colors (nav
+split count, extra Site(...) options, shared asset paths, repo links)
+live in config.py, not scattered across the modules that consume them.
 """
 
 
@@ -30,6 +34,7 @@ import pages.faq
 import pages.getting_started
 import pages.home
 import pages.methodology
+import pages.native_wrappers
 import pages.playground
 import pages.type_checking
 import pages.verdict
@@ -95,6 +100,11 @@ def faq():
 @site.page("/playground")
 def playground():
     return pages.playground.playground(THEME)
+
+
+@site.page("/native-wrappers")
+def native_wrappers():
+    return pages.native_wrappers.native_wrappers(THEME)
 
 
 # --------------------------------------------------------------------
