@@ -18,9 +18,10 @@ page renders, so there is no second call this function could feed a
 light variant into. Instead, `services/styles.py`'s
 `register_site_styles(site, theme, light_theme)` turns both dicts into
 CSS custom properties -- `theme`'s at `:root`, `light_theme`'s as a
-`body.theme-light` override the shipped runtime applies by toggling a
-class, via `Bind.when(...)` on a persisted `State(...)`
-(`components/layout.py`'s `page_shell()`) -- so the switch happens
+`body:has(.theme-light)` override. The shipped runtime toggles that
+class on a wrapper element via `Bind.when(...)` on the `is_light`
+computed (`components/layout.py`'s `theme_state()`/`page_shell()`;
+`Page(...)` itself can't carry the class) -- so the switch happens
 entirely in CSS, with no second `Site(...)` options dict ever involved.
 See `docs/build-log/QA-NOTES.md`, "Site(...) options don't repaint",
 for the fuller write-up of that limitation and why it doesn't apply to

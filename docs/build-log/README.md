@@ -11,6 +11,8 @@ current state.
   the full `main`-vs-`alpha` feature/version investigation, from this
   project's original `alpha`-only requirement through both channels
   converging, plus the license-acceptance gate's own history.
+- [`QA-NOTES.md`](./QA-NOTES.md) and [`PAIN-POINTS.md`](./PAIN-POINTS.md) --
+  review findings, and the friction hit while adding dark/light mode.
 - [`RETIRED-ARK-BUNDLE-PIPELINE.md`](./RETIRED-ARK-BUNDLE-PIPELINE.md) --
   the `.ark` single-file bundle, `arklight pack`, and the Android
   "no app to open this" problem it was built to solve. This whole

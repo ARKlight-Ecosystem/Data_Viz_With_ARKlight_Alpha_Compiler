@@ -18,14 +18,16 @@ this site's look over the built-in rule property by property.
 Dark/light mode (`register_site_styles(site, theme, light_theme)`):
 every value that differs between `content/theme.py`'s `THEME` and
 `LIGHT_THEME` is emitted here as a `--ark-*` custom property at `:root`
-(dark, the default) and re-declared under `body.theme-light` (light) --
-never duplicated into a second copy of every rule below. Every rule
-that uses one of those values reads it through `var(--ark-*)`, so the
-whole page repaints from the one class toggle `components/layout.py`'s
-`page_shell()` binds to a persisted `State(...)`; see that module and
-`docs/build-log/QA-NOTES.md` for the full write-up, including the one
-real limitation (persisted state is scoped per page path, not
-sitewide -- there is no page-to-page carry-over today). A handful of
+(dark, the default) and re-declared under `body:has(.theme-light)`
+(light) -- never duplicated into a second copy of every rule below.
+Every rule that uses one of those values reads it through
+`var(--ark-*)`, so the whole page repaints from the one `theme-light`
+class that `components/layout.py`'s `page_shell()` binds, on a wrapper
+element, to the `is_light` computed (see `theme_state()` there: a
+sitewide-persisted `theme_pick` plus a live `prefers-color-scheme`
+match). See `docs/build-log/QA-NOTES.md` and `PAIN-POINTS.md` for the
+write-up, including the first-paint flash this approach can't remove.
+A handful of
 tokens are intentionally left as plain `theme[...]` literals below
 because they're identical in both dicts (`accent`, `accent_hover`,
 `mono`, `warn`) or deliberately *not* supposed to re-theme at all
@@ -85,16 +87,15 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
     })
     if light_theme is not None:
         lt = light_theme
-        # `body`, not `:root`/`html`: `Page(...)` maps to `<body>`
-        # (arklight/backend/html/tag_map.py), and `bind_class=` is a
-        # generic prop any node accepts (arklight/backend/html/attrs.py),
-        # so `components/layout.py`'s `page_shell()` can bind this class
-        # straight onto `Page(...)` itself with no extra wrapper element.
-        # CSS custom properties re-declared on `body` still cascade to
-        # every descendant exactly like a `:root` declaration would --
-        # everything this site renders lives inside `<body>` -- so this
-        # one override block is enough; no selector below needs a
-        # `.theme-light` variant of its own.
+        # `body:has(.theme-light)`, not `body.theme-light`: `Page(...)`
+        # renders as `<body>`, but ARKlight drops `bind_class=`/
+        # `class_name=` on `Page` (page_render.py emits only state
+        # attributes on <body>; reproduced -- the class never appeared).
+        # So `components/layout.py`'s `page_shell()` binds `theme-light`
+        # on a wrapper inside <body>, and `:has()` lets the override
+        # land on `body` itself, which the page gradient, the canvas
+        # color and every descendant read. One override block is
+        # enough; no selector below needs a `.theme-light` variant.
         site.style_selector("body:has(.theme-light)", {
             "--ark-text": lt["ink"],
             "--ark-muted": lt["muted"],
@@ -117,14 +118,6 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         "padding-top": "1rem",
         "font-size": "1.02rem",
         "-webkit-font-smoothing": "antialiased",
-        # The class itself carries no rules of its own -- only the
-        # `:root`/`.theme-light` custom-property swap above and the
-        # `.theme-toggle` icon swap below key off it -- but `transition`
-        # has to live on the element the repainted properties are
-        # actually read on, so the fade is declared here rather than on
-        # `:root`, where `background`/`color`/`border-color` aren't
-        # literally resolved.
-        "transition": "background 0.2s ease",
     })
     # ---- Edge-to-edge content container ----------------------------------
     # `body` itself no longer caps width at all (content/theme.py's
@@ -302,11 +295,13 @@ def register_site_styles(site, theme: dict[str, str], light_theme: dict[str, str
         "color": "var(--ark-text)",
         "&:hover": {"background": "var(--ark-accent-soft)"},
     })
-    # Opaque popover under the summary; anchored right so it can't run off
-    # the viewport edge on a phone.
+    # Opaque popover under the summary. Anchored to the trigger's left edge:
+    # on desktop "More" is the last item so it opens rightwards into free
+    # space; on a phone the trigger sits near the left, where a right-anchored
+    # menu ran off the screen edge (seen at 390px).
     site.style("nav-more-menu", {
         "position": "absolute",
-        "right": "0",
+        "left": "0",
         "top": "calc(100% + 0.4rem)",
         "z-index": "30",
         "display": "flex",
